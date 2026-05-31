@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seminar Recap Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Sarabun','Inter','-apple-system','BlinkMacSystemFont','SF Pro Text','SF Pro Display','system-ui','sans-serif'],
+              en:   ['Inter','-apple-system','BlinkMacSystemFont','SF Pro Text','system-ui','sans-serif'],
+              mono: ['JetBrains Mono','ui-monospace','monospace'],
+            },
+            colors: {
+              ink:    { DEFAULT:'#1d1d1f', soft:'#86868b', line:'#d2d2d7', wash:'#f5f5f7' },
+              accent: { DEFAULT:'#EC7211', soft:'#FFEAD3', dark:'#C45A06' },
+            },
+            letterSpacing: { tighter2:'-0.022em' },
+          },
+        },
+      };
+    </script>
+    <style>
+      html { font-family:'Sarabun','Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+      .font-en { font-family:'Inter','SF Pro Text',system-ui,sans-serif; }
+      ::-webkit-scrollbar { width:8px; height:8px; }
+      ::-webkit-scrollbar-thumb { background:rgba(0,0,0,.12); border-radius:999px; }
+      .dark ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); }
+      .hairline   { box-shadow: inset 0 -1px 0 0 #d2d2d7; }
+      .hairline-t { box-shadow: inset 0  1px 0 0 #d2d2d7; }
+      .dark .hairline   { box-shadow: inset 0 -1px 0 0 rgba(255,255,255,.08); }
+      .dark .hairline-t { box-shadow: inset 0  1px 0 0 rgba(255,255,255,.08); }
+      @keyframes fadeUp { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+      .fade-up { animation: fadeUp .55s cubic-bezier(.2,.7,.2,1) both; }
+      .stagger > * { animation: fadeUp .55s cubic-bezier(.2,.7,.2,1) both; }
+      .stagger > *:nth-child(1) { animation-delay:.02s }
+      .stagger > *:nth-child(2) { animation-delay:.06s }
+      .stagger > *:nth-child(3) { animation-delay:.10s }
+      .stagger > *:nth-child(4) { animation-delay:.14s }
+      .stagger > *:nth-child(5) { animation-delay:.18s }
+      .panel-enter { animation: slideUp .35s cubic-bezier(.2,.7,.2,1) both; }
+      @keyframes slideUp { from { transform: translateY(20px); opacity: 0 } to { transform: none; opacity: 1 } }
+      .hero-img { filter: brightness(0.6) saturate(1.05); }
+      .dark .hero-img { filter: brightness(0.45) saturate(1.05); }
+      .case-img-wrap { overflow:hidden; }
+      .case-img { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+      .case-card:hover .case-img { transform: scale(1.04); }
+      .pill-active { background: white; color: #1d1d1f; }
+      .dark .pill-active { background: rgba(255,255,255,.12); color: #fff; }
+      .ck { transition: all .2s ease; }
+      .ck-done { text-decoration: line-through; color: #86868b; }
+      details > summary { list-style: none; cursor: pointer; }
+      details > summary::-webkit-details-marker { display: none; }
+      details[open] .chev { transform: rotate(180deg); }
+      .chev { transition: transform .25s ease; }
+    </style>
+  </head>
+  <body class="bg-white text-ink dark:bg-black dark:text-white antialiased">
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+    <script type="text/babel" data-presets="react">
+      const { useState, useEffect, useMemo, useRef } = React;
+
+      /* ---------- Icon helper ---------- */
+      function Icon({ name, className = "h-4 w-4", strokeWidth = 1.5 }) {
+        const ref = useRef(null);
+        useEffect(() => {
+          if (!ref.current) return;
+          ref.current.innerHTML = "";
+          const icons = window.lucide?.icons;
+          if (!icons) return;
+          const node = icons[name] || icons[name.split("-").map(w => w[0].toUpperCase()+w.slice(1)).join("")];
+          if (!node) return;
+          const ns = "http://www.w3.org/2000/svg";
+          const svg = document.createElementNS(ns, "svg");
+          Object.entries({ xmlns:ns, width:24, height:24, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", "stroke-width":strokeWidth, "stroke-linecap":"round", "stroke-linejoin":"round", class: className }).forEach(([k,v])=> svg.setAttribute(k,v));
+          const children = Array.isArray(node) ? node : node.default || [];
+          children.forEach(([t,a]) => { const el = document.createElementNS(ns,t); Object.entries(a||{}).forEach(([k,v])=> el.setAttribute(k,v)); svg.appendChild(el); });
+          ref.current.appendChild(svg);
+        }, [name, className, strokeWidth]);
+        return <span ref={ref} className="inline-flex" aria-hidden="true" />;
+      }
+
+      /* ==========================================================
+         DATA — encoded from notes.md (NotebookLM summary)
+         ========================================================== */
+      const SEMINARS = [
+        {
+          id: "aws-bangkok-2026",
+          title: "AWS Summit Bangkok 2026",
+          subtitle: "พิมพ์เขียวสู่องค์กรอัจฉริยะ ด้วย Agentic AI, AI-DLC และ Data Governance",
+          dateLabel: "28 พ.ค. 2569",
+          venue: "Queen Sirikit National Convention Center",
+          tagline: "วันเดียวที่เปลี่ยน AI จาก “ทางเลือก” เป็น “ทางรอด”",
+          heroImage: "images/aws-bangkok-2026/01_Keynote/IMG_6962.jpg",
+          status: "available",
+          kpis: [
+            { label: "Sessions",      value: "10",   sub: "Keynote + 8 deep-dives + Booth" },
+            { label: "Thai partners",  value: "8+",   sub: "Thai Oil · Thai Credit · LH Bank · Big C · 2C2P · CP · BOTNOI · CardX" },
+            { label: "Top impact",     value: "−85%", sub: "เวลาวิเคราะห์สินเชื่อ — LH Bank" },
+            { label: "Benefit / Investment", value: "105×", sub: "ไทยออยล์ IK-Q" },
+          ],
+          themes: [
+            {
+              key: "agentic",
+              name: "Agentic AI",
+              essence: "จาก chat-loop สู่ Multi-Agent ที่ “คิดเป็น” และตรวจสอบย้อนกลับได้",
+              detail: "AWS เปิดตัว Frontier Agents — autonomous · scalable · long-running. Bedrock AgentCore กลายเป็นแพลตฟอร์มเพื่อสร้าง Multi-Agent ที่ตรวจสอบได้ระดับองค์กร พิสูจน์โดย LH Bank ลดเวลาวิเคราะห์ 85% และไทยออยล์ขยายเป็น 5 Domain Expert Agents",
+              icon: "circuit-board",
+              metric: "−85%",
+              metricLabel: "เวลาวิเคราะห์สินเชื่อ",
+            },
+            {
+              key: "ai-dlc",
+              name: "AI-DLC",
+              essence: "AI เป็นผู้ร่วมงานหลักในทุกช่วงของ SDLC — มนุษย์ยังตัดสินใจในจุดวิกฤต",
+              detail: "AI-Driven Development Lifecycle แบ่งเป็น Inception → Construction → Operations โดยมี Augmented AI ทำงานร่วมกับมนุษย์ Thai Credit Bank ใช้ Kiro ทำ Reverse Engineering ระบบ Core Banking เก่า และมี Evaluation-Driven Development เป็น Quality Gate",
+              icon: "git-branch",
+              metric: "เดือน → วัน",
+              metricLabel: "เวลา modernize codebase",
+            },
+            {
+              key: "data",
+              name: "Data Governance",
+              essence: "Models come and go. Data is forever — Open Iceberg + Snowflake + AWS",
+              detail: "เมื่อข้อมูลถูก governed, clean และ accessible — model ใดก็กลายเป็น model ของคุณได้ Snowflake บน AWS ลดเวลา AI Forecasting 3 เท่า ประหยัด compute 20 ชม./วัน รองรับ 50+ AWS services ใน 25+ ภูมิภาค",
+              icon: "database",
+              metric: "3×",
+              metricLabel: "ความเร็ว AI Forecasting",
+            },
+          ],
+          impactMetrics: [
+            { value: "−85%",      label: "เวลาวิเคราะห์สินเชื่อ", session: "06" },
+            { value: "14,400 ชม.", label: "ต่อปีที่ไทยออยล์ประหยัดได้", session: "09" },
+            { value: "60%",       label: "เพิ่ม Purchase Completion", session: "07" },
+            { value: "3.5×",      label: "Conversion Rate (Rufus)", session: "07" },
+            { value: "−80%",      label: "MTTR ด้วย LLM Observability", session: "04" },
+            { value: "30×",       label: "Traffic ที่ 2C2P รองรับได้", session: "01" },
+            { value: "105×",      label: "Benefit / Investment Ratio", session: "09" },
+            { value: "−90%",      label: "Hybrid Graph RAG (LH Bank)", session: "06" },
+          ],
+          caseStudies: [
+            {
+              id: "thai-oil",
+              org: "ไทยออยล์",
+              session: "09",
+              tag: "พลังงาน · IK-Q",
+              cover: "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7225.jpg",
+              headline: "ปลดล็อกความรู้ 64 ปีของโรงกลั่น ในเวลาไม่กี่วินาที",
+              problem: "วิศวกรเสียเวลา 14,400 ชม./ปีค้นเอกสารแสนฉบับ คำตอบเดียวอาจต่างกันตามอุปกรณ์/วัสดุ/เงื่อนไข",
+              solution: "แพลตฟอร์ม IK-Q (Intelligence Knowledge-Query) บน Amazon Bedrock + OpenSearch ภายใน Landing Zone ของไทยออยล์ ใช้ 3 เลเยอร์: Agentic (Thinks) → Semantic (Understands) → Curated Knowledge (Cites)",
+              outcomes: [
+                { value: "14,400 ชม./ปี", label: "เวลาที่ประหยัดได้" },
+                { value: "วัน → วินาที",      label: "เวลาหาคำตอบ" },
+                { value: "105×",          label: "Benefit / Investment" },
+              ],
+              quote: "Multi-Agent ที่ตอบได้พร้อมอ้างอิงเสมอ — กำลังขยายเป็น 5 Domain Expert Agents",
+              services: ["Amazon Bedrock","Amazon OpenSearch","Multi-Agent Architecture","RAG"],
+              insights: [
+                { img: "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7235.jpg", caption: "IK-Q Under The Hood — Standard Check / Root Cause / Cross-Discipline" },
+                { img: "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7236.jpg", caption: "IK-Q full architecture diagram บน AWS" },
+              ],
+            },
+            {
+              id: "smart-maintenance",
+              org: "Smart Machines",
+              session: "10",
+              tag: "Manufacturing · Physical AI",
+              cover: "images/aws-bangkok-2026/10_Booth/IMG_7041.jpg",
+              headline: "Physical AI for Smart Manufacturing — Fleet ที่ดูแลตัวเองได้",
+              problem: "การบำรุงรักษาเครื่องจักรหลากหลาย (excavators, trucks, generators, pumps, 3D printers) แบบ reactive — รออะไหล่พัง ค่อยซ่อม ทำให้สูญเสีย uptime และค่าซ่อมสูงกว่าที่ควร",
+              solution: "Smart Machines บูธโชว์ Live Demo: Multi-Agent platform ที่รวม Strands Agents · Amazon Bedrock AgentCore · Amazon Bedrock · Amazon Nova · AWS IoT SiteWise — Predictive Maintenance ตรวจจับ Hydraulic Filter degradation, Anomaly Detection ตรวจจับ Tank Tension ผิดปกติ — ทุก fleet เห็นได้ใน Dashboard เดียว",
+              outcomes: [
+                { value: "45 / 33",  label: "Total / Operational machines" },
+                { value: "Predictive", label: "Hydraulic Filter alert" },
+                { value: "Real-time",  label: "Anomaly Detection" },
+              ],
+              quote: "เมื่อ Agentic AI มาเจอ Physical AI — โรงงานไม่ต้องรอเครื่องพังก่อนค่อยรู้",
+              services: ["Strands Agents","Bedrock AgentCore","Amazon Bedrock","Amazon Nova","AWS IoT SiteWise"],
+              video: {
+                src:    "images/aws-bangkok-2026/10_Booth/IMG_7043.mp4",
+                poster: "images/aws-bangkok-2026/10_Booth/IMG_7043_poster.jpg",
+                caption: "Smart Machines Fleet Overview — Live demo · 14 วินาที · ไม่มีเสียง",
+              },
+              insights: [
+                { img: "images/aws-bangkok-2026/10_Booth/IMG_7041.jpg", caption: "บูธ Smart Machines — Physical AI for Smart Manufacturing" },
+                { img: "images/aws-bangkok-2026/10_Booth/IMG_7042.jpg", caption: "Fleet Overview — Active Alerts, Predictive Maintenance, Anomaly Detection" },
+                { img: "images/aws-bangkok-2026/10_Booth/IMG_7044.jpg", caption: "Interactive Architecture — Strands · Bedrock AgentCore · Bedrock · Nova · IoT SiteWise" },
+              ],
+            },
+            {
+              id: "lh-bank",
+              org: "LH Bank",
+              session: "06",
+              tag: "การเงิน · Multi-Agent",
+              cover: "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7167.jpg",
+              headline: "Multi-Agent วิเคราะห์สินเชื่อ — 3 ชั่วโมง เหลือ 1 ชั่วโมง",
+              problem: "Credit Analysis แบบเดิมใช้ 3 ชม./เคส, manual, ตรวจสอบที่มาของข้อมูลยาก",
+              solution: "Amazon Bedrock AgentCore — News Agent · Finance Agent · CFA Agent · RAG Agent · Builder · Checker · Sentiment · Docs Agents ทำงานแบบขนาน ผ่าน MCP Protocol + Lambda Proxy + LH Bank custom orchestrator",
+              outcomes: [
+                { value: "−85%",  label: "เวลาวิเคราะห์" },
+                { value: "−90%",  label: "Hybrid Graph RAG" },
+                { value: "100%",  label: "Auditable / Human-in-loop" },
+              ],
+              quote: "Agent ทุกตัวต้องมีหลักฐานเชิงปริมาณก่อนเข้า Production — ไม่มี Agent ใดผ่านโดยไม่ผ่าน Evaluation",
+              services: ["Bedrock AgentCore","Strands Agents SDK","MCP Protocol","Custom Model","AWS Lambda"],
+              insights: [
+                { img: "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7178.jpg", caption: "Feature Inventory — Multi-Agent AI, 8 agents, 100+ MCP servers, Prompt Caching 50%" },
+                { img: "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7137.jpg", caption: "Model Selection Framework: Identify → Evaluate → Optimize" },
+                { img: "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7148.jpg", caption: "ใช้ AI Agents สร้าง Golden Dataset เอง (Task Agent + Critique Agent)" },
+              ],
+            },
+            {
+              id: "big-c",
+              org: "Big C",
+              session: "07",
+              tag: "ค้าปลีก · Agentic Commerce",
+              cover: "images/aws-bangkok-2026/07_Agentic_Commerce_in_Action/IMG_7198.jpg",
+              headline: "Biggy Beta — ผู้ช่วยช็อปปิ้ง AI 24/7 ที่เข้าใจคนไทย",
+              problem: "Call Chat Shop มี GMV ฿2,000 ล้าน/ปี แต่ติดเพดานพนักงาน 18 คน รับออเดอร์ 4,000+ รายการ/วันไม่ไหว",
+              solution: "Common AI Platform บน AWS — AgentCore Runtime + LangGraph, LLM Gateway (LLMOps), Bedrock Guardrails, MCP Connectors (GitLab/JIRA/M365/CRM), Multi-LLM (Bedrock + Claude + OpenAI GPT)",
+              outcomes: [
+                { value: "+60%",   label: "Purchase Completion" },
+                { value: "3.5×",   label: "Conversion Rate" },
+                { value: "+115%",  label: "MAU growth" },
+              ],
+              quote: "ผู้ค้าปลีกในเอเชียตะวันออกเฉียงใต้นำด้าน AI ได้ — เพียงเริ่มลงมือทำทันที",
+              services: ["Amazon Bedrock","Anthropic Claude","OpenAI GPT","Amazon Lex","Amazon Personalize","OpenSearch","CloudWatch"],
+              insights: [
+                { img: "images/aws-bangkok-2026/07_Agentic_Commerce_in_Action/IMG_7193.jpg", caption: "24/7 Shopping Assistant — AI that understands you" },
+                { img: "images/aws-bangkok-2026/07_Agentic_Commerce_in_Action/IMG_7198.jpg", caption: "Common AI Platform — Multi-LLM + MCP Gateway + Bedrock Guardrails" },
+              ],
+            },
+            {
+              id: "thai-credit-bank",
+              org: "Thai Credit Bank",
+              session: "08",
+              tag: "การเงิน · AI-DLC",
+              cover: "images/aws-bangkok-2026/08_Core_Banking_Transformation_using_AI-DLC_on_AWS/IMG_7208.jpg",
+              headline: "Modernize Core Banking ด้วย AI-Driven Development Lifecycle",
+              problem: "ระบบ Core Banking เก่ามีตรรกะธุรกิจซับซ้อน, การปรับปรุงทุกครั้งช้าและเสี่ยง, ขาด context สำหรับนักพัฒนา",
+              solution: "เปลี่ยน SDLC → AI-DLC: AI เสนอคำถาม/ข้อกำหนด/แผน/artifacts ตั้งแต่ Inception → Construction → Operations · ใช้ Kiro ทำ Reverse Engineering · EDD (Evaluation-Driven Development) เป็น Quality Gate · ทุก artifact มี human validation record",
+              outcomes: [
+                { value: "เดือน → วัน", label: "เวลา modernize" },
+                { value: "Augmented",   label: "AI ไม่แทนคน" },
+                { value: "100% auditable", label: "หลักฐาน human validation" },
+              ],
+              quote: "เป้าหมายไม่ใช่ ‘เร็วขึ้น’ แต่ ‘คุณภาพ’ — และทำให้ความซับซ้อนกลายเป็นเรื่องง่าย",
+              services: ["Kiro","Amazon Bedrock","AWS landing zone"],
+              insights: [
+                { img: "images/aws-bangkok-2026/08_Core_Banking_Transformation_using_AI-DLC_on_AWS/IMG_7206.jpg", caption: "Traditional SDLC vs AI-DLC" },
+                { img: "images/aws-bangkok-2026/08_Core_Banking_Transformation_using_AI-DLC_on_AWS/IMG_7208.jpg", caption: "EDD as the Quality Gate — Develop → Register → Evaluate → Gate → Production" },
+              ],
+            },
+            {
+              id: "2c2p-cp",
+              org: "2C2P + CP Amaze",
+              session: "01",
+              tag: "Keynote · Extreme Scale",
+              cover: "images/aws-bangkok-2026/01_Keynote/IMG_7010.jpg",
+              headline: "ระบบชำระเงิน + Loyalty ระดับโลกบน AWS",
+              problem: "2C2P ต้องรองรับ traffic พุ่ง 30× ใน 400+ ช่องทางชำระเงิน · CP มีหลายธุรกิจ-หลายโปรแกรมสะสมคะแนนกระจัดกระจาย",
+              solution: "2C2P ใช้ PACO Orchestration Engine — Smart Routing + Dynamic FX + Fraud Screening ใน API เดียว · CP Amaze รวมบริการและคะแนนของกลุ่มเข้าด้วยกันเป็น “สกุลเงิน” ที่ใช้งานข้ามธุรกิจได้",
+              outcomes: [
+                { value: "30×",     label: "Traffic ที่รองรับได้" },
+                { value: "400+",    label: "ช่องทางชำระเงิน" },
+                { value: "พันล้าน",  label: "API/สัปดาห์" },
+              ],
+              quote: "Don't accept the limitations of today as the boundaries of tomorrow",
+              services: ["PACO Engine","Amazon S3 + Iceberg","Amazon Bedrock","Frontier Agents"],
+              insights: [
+                { img: "images/aws-bangkok-2026/01_Keynote/IMG_7010.jpg", caption: "Marketplace Ecosystems — 15,000 branches · 4,000 sellers · 500,000 SKUs · cross-border" },
+                { img: "images/aws-bangkok-2026/01_Keynote/IMG_7024.jpg", caption: "The best place to build — KIRO · Agents · Bedrock · Open data · Graviton5" },
+              ],
+            },
+          ],
+          sessions: [
+            {
+              num: "01",
+              title: "Keynote — The Best Place to Build",
+              track: "Keynote",
+              speaker: "AWS Leadership Team",
+              references: [
+                { name: "AWS Thailand Leadership", org: "Amazon Web Services", url: "https://aws.amazon.com/local/thailand/" },
+                { name: "2C2P by Antom", org: "Payment Orchestration Platform", url: "https://www.2c2p.com" },
+                { name: "Ascend Commerce — Amaze Super App", org: "CP Group", url: "https://amazethailand.com" },
+              ],
+              cover: "images/aws-bangkok-2026/01_Keynote/IMG_7024.jpg",
+              execSummary: "วิสัยทัศน์ AWS เป็น “สถานที่ที่ดีที่สุดสำหรับการสร้าง” ผ่าน Generative AI และโครงสร้างพื้นฐานระดับโลก เปิดตัว AI-DLC, Frontier Agents และ Bedrock Managed Agents (รองรับ OpenAI GPT 5.5) พร้อมกรณีศึกษาพันธมิตรไทย 2C2P และ CP Amaze",
+              keyTakeaways: [
+                { h: "ความเร็วในการพัฒนาด้วย AI", b: "KIRO + AWS Transform — ลดเวลาจากเดือน→วัน เช่น C++ → GoLang ใน 30 นาที" },
+                { h: "Frontier Agents — นิยามใหม่ของ Agent", b: "Autonomous · Scalable · Long-running ทำงานต่อเนื่องโดยไม่ต้องมีคนแทรกแซง" },
+                { h: "Extreme Scale Payments", b: "2C2P รองรับ traffic 30× ผ่าน PACO Orchestration Engine + 400+ ช่องทาง" },
+                { h: "Open Data Architecture", b: "S3 + Iceberg + Spark — Analytics / Database / AI/ML รองรับพันล้าน API/สัปดาห์" },
+                { h: "Most Model Choice", b: "Bedrock ขยายโมเดลจากหลายผู้ให้บริการ — Managed Agents โดย OpenAI (GPT 5.5)" },
+              ],
+              definitions: [
+                { term: "AI-DLC", def: "AI-Driven Development Lifecycle แบบ open-source — Inception · Construction · Operations" },
+                { term: "Frontier Agents", def: "AI Agents ที่ Autonomous, Scalable และ Long-running โดยไม่ต้องการการแทรกแซงจากมนุษย์" },
+                { term: "Amazon Bedrock AgentCore", def: "แพลตฟอร์มสร้าง · deploy · บริหารจัดการ AI Agents — Runtime, Memory, Gateway, Identity" },
+                { term: "PACO Orchestration Engine", def: "ระบบการชำระเงิน — Smart Routing, Dynamic FX, Fraud Screening ใน API เดียว" },
+              ],
+              openQuestions: [
+                "การนำ AI Agents เข้า Production ยังยาก — ต้องจัดการ Logic, Context, Security, Scale",
+                "กฎระเบียบดิจิทัล payments แตกต่างกันในแต่ละตลาด (Strict regulations)",
+                "อย่าให้ข้อจำกัดของวันนี้กลายเป็นขอบเขตของอนาคต",
+              ],
+              actionItems: [
+                "ทดลอง AWS Transform เพื่อ upgrade codebase (เช่น Python 3.8 → 3.13)",
+                "สำรวจ Bedrock Managed Agents (Preview)",
+                "ศึกษาโมเดล CP Amaze รวมบริการ + คะแนนเป็น “สกุลเงิน” ข้ามธุรกิจ",
+              ],
+              images: [
+                "images/aws-bangkok-2026/01_Keynote/IMG_6962.jpg",
+                "images/aws-bangkok-2026/01_Keynote/IMG_6995.jpg",
+                "images/aws-bangkok-2026/01_Keynote/IMG_7010.jpg",
+                "images/aws-bangkok-2026/01_Keynote/IMG_7024.jpg",
+              ],
+            },
+            {
+              num: "02",
+              title: "AI in Financial Services",
+              track: "Industry",
+              speaker: "Financial Sector Panel",
+              references: [
+                { name: "AWS Financial Services Thailand", org: "Amazon Web Services", url: "https://aws.amazon.com/financial-services/" },
+                { name: "Thai Credit Bank (case mention)", org: "Banking", url: "https://www.thaicreditbank.com" },
+                { name: "CardX (case mention)", org: "Lending", url: "https://www.cardx.co.th" },
+              ],
+              cover: "images/aws-bangkok-2026/02_AI_in_Financial/IMG_7046.jpg",
+              execSummary: "AI ในภาคการเงินเป็น “ทางรอด” ไม่ใช่ทางเลือก — สมดุลระหว่างนวัตกรรม Gen AI (Fraud Detection, Core Banking modernize) กับการควบคุมความเสี่ยงไซเบอร์, ความสามารถในการอธิบาย (Explainability) และการกำกับดูแลโดยมนุษย์",
+              keyTakeaways: [
+                { h: "AI สำหรับการตรวจจับภัยคุกคาม", b: "Gen AI ช่วยตรวจจับ Fraud — แต่สร้าง risk ใหม่ เช่น Deepfake video call" },
+                { h: "Legacy Modernization", b: "Thai Credit Bank ใช้ Kiro Reverse Engineering ระบบ Core Banking" },
+                { h: "AI Agents เพิ่มประสิทธิภาพ", b: "LH Bank ลดเวลาวิเคราะห์สินเชื่อจาก 3 ชม. → 1 ชม. (−85%)" },
+                { h: "Data Governance", b: "CardX และคนอื่น — Garbage in, garbage out · ข้อมูลคุณภาพคือหัวใจ" },
+                { h: "AI-DLC", b: "SDLC แบบเดิม → AI-Driven Development Lifecycle — AI ร่วมงานหลัก" },
+              ],
+              definitions: [
+                { term: "Explainability & Auditability", def: "AI ต้องอธิบายที่มาของคำตอบและตรวจสอบย้อนกลับได้ — ลดปัญหา Blackbox" },
+                { term: "Human Oversight / Human-in-the-Loop", def: "มนุษย์ตรวจสอบและอนุมัติในขั้นตอนสำคัญ — ป้องกันความผิดพลาดจาก AI" },
+                { term: "Faithfulness", def: "เกณฑ์วัดคุณภาพ AI ว่าตรงตามข้อเท็จจริง — ป้องกัน Hallucination" },
+              ],
+              openQuestions: [
+                "3rd Party Risk — พึ่งพา AI provider ภายนอกส่งผลต่อความมั่นคงภาคการเงินอย่างไร",
+                "เทคนิค Validate ข้อมูล Fake / Hallucination ให้เท่าทันโมเดล",
+                "ตัวชี้วัดความสมดุล Speed vs. Quality ที่เป็นรูปธรรม",
+              ],
+              actionItems: [
+                "Upskill/Reskill บุคลากรเรื่อง AI Risk Management",
+                "วาง Knowledge Infrastructure ให้ AI เข้าใจ Context ขององค์กร",
+                "เริ่ม PoC ในงานเอกสารหนัก เช่น วิเคราะห์สินเชื่อ / ทำความเข้าใจ legacy code",
+              ],
+              images: [
+                "images/aws-bangkok-2026/02_AI_in_Financial/IMG_7046.jpg",
+                "images/aws-bangkok-2026/02_AI_in_Financial/IMG_7051.jpg",
+              ],
+            },
+            {
+              num: "03",
+              title: "AI-Accelerated Open Iceberg Lake House — Snowflake × AWS",
+              track: "Data",
+              speaker: "Snowflake × AWS",
+              references: [
+                { name: "Snowflake Thailand", org: "AI Data Cloud", url: "https://www.snowflake.com" },
+                { name: "AWS Analytics", org: "Amazon Web Services", url: "https://aws.amazon.com/big-data/" },
+              ],
+              cover: "images/aws-bangkok-2026/03_Snowflake_and_AWS/IMG_7069.jpg",
+              execSummary: "วางรากฐานข้อมูลที่แข็งแกร่งบน AWS + Snowflake โดยใช้ Open Iceberg Lake House เพิ่มความเร็ว AI Forecasting 3 เท่า ประหยัด compute มหาศาล ผ่านการเชื่อมต่อ 50+ AWS services — Models come and go, Data is forever",
+              keyTakeaways: [
+                { h: "Data is Forever", b: "ข้อมูล governed + clean + accessible — model ใดก็เป็น model ของคุณได้" },
+                { h: "AI Forecasting เร็วขึ้น 3 เท่า", b: "One source of trusted data บน Snowflake + AWS" },
+                { h: "ประหยัด compute 20 ชม./วัน", b: "หลังการทำ Rebuilding ระบบใหม่" },
+                { h: "ระบบนิเวศระดับโลก", b: "70% ลูกค้า Snowflake บน AWS, 25+ regions, 12,600+ customers, 50+ services" },
+                { h: "Model Agnostic", b: "Lake House แบบเปิด — รัน AI model หลากหลายบน Snowflake บน AWS" },
+              ],
+              definitions: [
+                { term: "Open Iceberg Lake House", def: "ใช้ Apache Iceberg เป็นรูปแบบตารางเปิด — รวม Data Lake + Data Warehouse" },
+                { term: "Governed by Design", def: "ใส่ governance ตั้งแต่ออกแบบ — ข้อมูล Trusted ก่อนใช้กับ AI" },
+                { term: "Model Agnostic", def: "ข้อมูลสะอาด → ไม่ต้องกลัวการตกรุ่นของโมเดล AI" },
+              ],
+              openQuestions: [
+                "ความท้าทายในภูมิภาคใหม่ — Snowflake เปิดตัว NZ และมาเลเซีย 1H 2569",
+                "ขั้นตอนเฉพาะการเปลี่ยนข้อมูลดิบเป็น Trusted data ในระดับ scale",
+                "วิธีประเมินและสลับ model โดยไม่กระทบธุรกิจ",
+              ],
+              actionItems: [
+                "เร่งจัดการ Data Governance ตั้งแต่วันนี้ เตรียมพร้อม AI รุ่นใหม่",
+                "ใช้ประโยชน์จาก Snowflake-AWS integration 50+ services",
+                "พิจารณา Rebuilding ไปสู่ Open Iceberg Lake House เพื่อลด compute",
+              ],
+              images: [
+                "images/aws-bangkok-2026/03_Snowflake_and_AWS/IMG_7069.jpg",
+                "images/aws-bangkok-2026/03_Snowflake_and_AWS/IMG_7070.jpg",
+              ],
+            },
+            {
+              num: "04",
+              title: "Beyond Golden Signals — DataDog: LLM Observability",
+              track: "Operations",
+              speaker: "DataDog",
+              references: [
+                { name: "Datadog", org: "Observability & Security Platform", url: "https://www.datadoghq.com" },
+                { name: "Datadog LLM Observability", org: "Product page", url: "https://www.datadoghq.com/product/llm-observability/" },
+              ],
+              cover: "images/aws-bangkok-2026/04_Monitoring_in_the_Age_of_GenAI_by_DataDog/IMG_7075.jpg",
+              execSummary: "ตัวชี้วัดแบบเดิม (Golden Signals) ไม่พอ — ต้องยกระดับเป็น LLM Observability ครอบคลุม Cost, Safety, Quality เพื่อรับมือ “The Three Creeps” และภัยใหม่ของ GenAI — ระบบ observability ที่ดีลด MTTR 80% และลด token redundant 40%",
+              keyTakeaways: [
+                { h: "The Three Creeps", b: "Token Creep (8× ต้นทุนข้ามคืน) · Model Drift (15× ต่อคำขอ) · Uncached Calls (70% spend ซ้ำซ้อน)" },
+                { h: "Dashboard เดิมไม่พอ", b: "Latency/Error ปกติ — แต่ cost +340% / Hallucination 8% ตรวจไม่พบ" },
+                { h: "ภัยคุกคามใหม่", b: "PII Leakage, Data Exfiltration (Critical) · Prompt Injection, Jailbreaking (High)" },
+                { h: "วัดคุณภาพยาก", b: "Subjective, ไม่มี Ground Truth ที่แน่นอนเหมือนซอฟต์แวร์เดิม" },
+                { h: "Cost Attribution Strategy", b: "Tag ระดับ Feature / User / Model / Endpoint เพื่อ Roadmap และ Budget" },
+              ],
+              definitions: [
+                { term: "The Three Creeps", def: "Token Creep, Model Drift, Uncached Calls — risk ต้นทุน 3 ประการของ LLM" },
+                { term: "Denial of Wallet", def: "ภัยรูปแบบใหม่ — ยิง request เพื่อทำให้ค่า API/Token หมดงบ" },
+                { term: "Hallucination Rate", def: "ตัวชี้วัดการที่ AI ตอบดูน่าเชื่อแต่ผิด" },
+                { term: "LLM Observability", def: "ครอบคลุม Prompts, Tools, Evals, Security & PII" },
+              ],
+              openQuestions: [
+                "การมาตรฐาน Quality Quantification — เนื่องจาก subjective",
+                "A/B Testing สำหรับ model AI — สมดุลกับความเร็วของเทคโนโลยี",
+                "Security vs. Performance — เพิ่มชั้นป้องกันกระทบ latency เพียงใด",
+              ],
+              actionItems: [
+                "เริ่ม Cost Attribution — tag ทุกการใช้ AI ตาม Feature/User",
+                "Dashboard คุณภาพ — Hallucination Rate, Relevance Score, User Satisfaction",
+                "Prompt Caching — ลด Uncached Calls 70% ของค่าใช้จ่าย",
+              ],
+              images: [
+                "images/aws-bangkok-2026/04_Monitoring_in_the_Age_of_GenAI_by_DataDog/IMG_7075.jpg",
+                "images/aws-bangkok-2026/04_Monitoring_in_the_Age_of_GenAI_by_DataDog/IMG_7080.jpg",
+                "images/aws-bangkok-2026/04_Monitoring_in_the_Age_of_GenAI_by_DataDog/IMG_7088.jpg",
+              ],
+            },
+            {
+              num: "05",
+              title: "Beyond AI Agents — BOTNOI: Enterprise Multi-Agent Infrastructure",
+              track: "Startup",
+              speaker: "BOTNOI",
+              references: [
+                { name: "BOTNOI", org: "Conversational AI · Voice · Multi-Agent (Thai)", url: "https://www.botnoi.ai" },
+                { name: "AWS Startups", org: "Startup Track partner", url: "https://aws.amazon.com/startups/" },
+              ],
+              cover: "images/aws-bangkok-2026/05_REAL_Business_Operations_by_BOTNOI/IMG_7110.jpg",
+              execSummary: "เปลี่ยนจากแชทบอตทั่วไปสู่ Multi-Agent Infrastructure ระดับองค์กร — AI Agents เป็น “AI Experts” ช่วยแบ่งเบางานจริง เช่น AI Nurse — เน้นความแม่นยำ, ความเร็ว <1 วินาที, ข้อมูลอยู่ในองค์กร และต้นทุน Token เพียง 1/10 ของแรงงานคน",
+              keyTakeaways: [
+                { h: "AI Experts", b: "AI Nurse แม่นยำ 93% — ช่วยเก็บข้อมูลผู้ป่วยเพื่อทำ Prototype" },
+                { h: "Token เพียง 1/10", b: "10 agents “Do one thing” ใช้ Prompt สั้น ตรงประเด็น" },
+                { h: "Enterprise Requirements", b: "Low Latency <1s · Accuracy tuned · Configurable · Data stays" },
+                { h: "Contextualization", b: "ไม่ใช่แค่ภาษา — ต้องเข้าใจสถานการณ์เหมือนมนุษย์" },
+                { h: "ติดตั้งง่าย", b: "Javascript Chatbot วางบนเว็บ — เชื่อม LLM ตอบและทำ Action ได้" },
+              ],
+              definitions: [
+                { term: "AI Experts", def: "เอเจนต์ AI เฉพาะทาง เพื่อลดภาระงานของเจ้าหน้าที่" },
+                { term: "Contextualize", def: "เข้าใจบริบทเฉพาะของแต่ละสถานการณ์/องค์กร — ลึกกว่าการแปลภาษา" },
+                { term: "Do One Thing", def: "ปรัชญาการออกแบบ — เอเจนต์หนึ่งทำหน้าที่เดียว เพื่อแม่นยำและประหยัด token" },
+              ],
+              openQuestions: [
+                "ความ Uniqueness ของมนุษย์ที่ AI ยังเลียนแบบไม่ได้สมบูรณ์",
+                "การจัดการกับ 7% ที่เหลือของ AI Nurse ในงานวิกฤต",
+                "การสร้าง Identity ให้แต่ละ Agent ตามภาพลักษณ์องค์กร",
+              ],
+              actionItems: [
+                "ระบุงานซ้ำซ้อนเพื่อทำ Prototype (เก็บข้อมูลเบื้องต้น)",
+                "ออกแบบ Multi-Agent แบบ Do One Thing แทน AI ตัวเดียวทำทุกอย่าง",
+                "ทดสอบติดตั้ง BOTNOI.AI โดยให้ latency < 1 วินาที",
+              ],
+              images: [
+                "images/aws-bangkok-2026/05_REAL_Business_Operations_by_BOTNOI/IMG_7097.jpg",
+                "images/aws-bangkok-2026/05_REAL_Business_Operations_by_BOTNOI/IMG_7105.jpg",
+                "images/aws-bangkok-2026/05_REAL_Business_Operations_by_BOTNOI/IMG_7110.jpg",
+              ],
+            },
+            {
+              num: "06",
+              title: "Scaling Multi-Agent AI Platforms with Amazon Bedrock AgentCore",
+              track: "Platform",
+              speaker: "AWS × LH Bank",
+              references: [
+                { name: "Amazon Bedrock AgentCore", org: "AWS Platform", url: "https://aws.amazon.com/bedrock/agentcore/" },
+                { name: "LH Bank (Land and Houses Bank)", org: "Banking · Multi-Agent Credit Analysis", url: "https://www.lhbank.co.th" },
+                { name: "Strands Agents SDK", org: "AWS Open-Source", url: "https://strandsagents.com" },
+              ],
+              cover: "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7167.jpg",
+              execSummary: "Bedrock AgentCore เป็นโครงสร้างพื้นฐานเปิดและ modular สำหรับ Multi-Agent ระดับองค์กร — LH Bank ลดเวลาวิเคราะห์สินเชื่อ 85% (3 ชม. → 1 ชม.) ผ่านการเลือกและประเมินโมเดลอย่างเป็นระบบ + เทคนิคจัดการ Token ขั้นสูง — ระบบยังโปร่งใสและตรวจสอบที่มาได้ทั้งหมด",
+              keyTakeaways: [
+                { h: "Model Selection Framework", b: "Identify (โมเดลตาม capability) → Evaluate (ด้วยข้อมูลจริง) → Optimize (สำหรับ Production)" },
+                { h: "Golden Data Set ด้วย AI Agents", b: "Task Agent + Critique Agent สร้าง Golden Dataset อัตโนมัติ" },
+                { h: "Multi-Agent แบบขนาน", b: "LH Bank: News, Finance, RAG agents ทำงานขนาน — เร็วกว่ามาก" },
+                { h: "Token Optimization", b: "Prompt Caching, Selective Extraction, Pure-function Offload (Python)" },
+                { h: "Auditability + Human-in-the-loop", b: "ระบบต้อง Fully Auditable — ตามกฎระเบียบภาคการเงิน" },
+              ],
+              definitions: [
+                { term: "Golden Data Set", def: "ชุดข้อมูลตัวอย่าง Prompt + Source of Truth — เกณฑ์มาตรฐานทดสอบ AI" },
+                { term: "Model Routing", def: "ส่งคำสั่งไปยังโมเดลที่เหมาะสมที่สุดอัตโนมัติ — Rule-based, ML-based, LLM-based" },
+                { term: "LLM-as-a-Judge", def: "ใช้ LLM ความสามารถสูงประเมินผลของโมเดลอื่น — Correctness, Completeness, Helpfulness" },
+                { term: "Agentic Stack", def: "AWS เครื่องมือสร้างเอเจนต์ — SDKs, Bedrock, AgentCore (Gateway, Runtime, Memory), Security" },
+              ],
+              openQuestions: [
+                "การขยายการสร้าง Golden Dataset ให้มีประสิทธิภาพสูงสุด",
+                "เลือกใช้ Differentiated Capability ของแต่ละผู้ให้บริการอย่างไร",
+                "Multi-Agent Orchestration ป้องกันการวนลูป/ทำงานซ้ำซ้อน",
+              ],
+              actionItems: [
+                "ระบุ Candidate Models และประเมินด้วยข้อมูลขององค์กรก่อน Production",
+                "ทดลอง Prompt Caching + Model Tiering ลดต้นทุน Multi-Agent",
+                "เข้า Hands-on Workshop สร้างผู้ช่วยวิเคราะห์การเงินด้วย Bedrock",
+              ],
+              images: [
+                "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7134.jpg",
+                "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7137.jpg",
+                "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7144.jpg",
+                "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7148.jpg",
+                "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7167.jpg",
+                "images/aws-bangkok-2026/06_Amazon_Bedrock_AgentCore/IMG_7178.jpg",
+              ],
+            },
+            {
+              num: "07",
+              title: "Agentic Commerce in Action — Big C's Shopping Revolution",
+              track: "Industry",
+              speaker: "Big C × AWS",
+              references: [
+                { name: "Big C Supercenter", org: "BJC Group · Retail", url: "https://www.bigc.co.th" },
+                { name: "AWS Retail Solutions", org: "Amazon Web Services", url: "https://aws.amazon.com/retail/" },
+                { name: "Amazon Bedrock", org: "Multi-LLM platform", url: "https://aws.amazon.com/bedrock/" },
+              ],
+              cover: "images/aws-bangkok-2026/07_Agentic_Commerce_in_Action/IMG_7198.jpg",
+              execSummary: "Big C ปฏิวัติการค้าปลีกผ่าน Agentic Commerce — “Biggy Beta” เป็นผู้ช่วยช็อปปิ้งอัจฉริยะที่เข้าใจผู้บริโภคไทย — ใช้ Multi-LLM (Bedrock + Claude + GPT) + MCP + Bedrock Guardrails + Personalize + OpenSearch — เน้น Conversion Rate และความพึงพอใจที่วัดผลได้",
+              keyTakeaways: [
+                { h: "Impact วัดผลได้", b: "Rufus พิสูจน์: Purchase Completion +60%, Conversion 3.5×" },
+                { h: "ก้าวข้าม Human Limit", b: "Call Chat Shop ฿2B GMV/ปี ติด 18 พนักงาน — AI Agents รองรับ 4,000+ ออเดอร์/วัน" },
+                { h: "PoC → Enterprise Platform", b: "BearBuddy AI hackathon → Common AI Platform + LLMOps + Guardrails" },
+                { h: "Personalization", b: "Amazon Personalize + OpenSearch แนะนำสินค้า/สูตรอาหาร" },
+                { h: "Power of Choice", b: "Bedrock + Claude + GPT — เลือก capability ที่ดีที่สุดของแต่ละ" },
+              ],
+              definitions: [
+                { term: "Agentic Commerce", def: "ช็อปปิ้งที่ขับเคลื่อนด้วย AI Agents เชิงรุก — ค้นด้วยภาษาธรรมชาติ, ติดตามราคา, Buy For Me" },
+                { term: "LLM Gateway (LLMOps)", def: "เลเยอร์กลางจัดการ + Guardrails + Observability ของ LLM หลายตัว" },
+                { term: "MCP Connectors (Model Context Protocol)", def: "ส่วนเชื่อมต่อ AI เข้ากับ M365, JIRA, CRM, ฯลฯ" },
+                { term: "Conversational AI Interface", def: "การสื่อสารผ่านเสียง/แชทธรรมชาติ — ใช้ Amazon Lex" },
+              ],
+              openQuestions: [
+                "Search-to-purchase time — ยังอยู่ในช่วง Continuing to optimize",
+                "การรักษาความพึงพอใจเมื่อขยายไปสู่ลูกค้ามากขึ้น",
+                "Cross-Border (จีน) — Agentic AI ในบริบทซับซ้อนขึ้น",
+              ],
+              actionItems: [
+                "สร้างประสบการณ์ Rufus-like ด้วย Bedrock + Lex + Personalize",
+                "วาง AI Platform กลาง (Common AI Platform) ที่มี Guardrails + Observability",
+                "มุ่งสร้าง Engagement ไม่ใช่แค่การขาย",
+              ],
+              images: [
+                "images/aws-bangkok-2026/07_Agentic_Commerce_in_Action/IMG_7185.jpg",
+                "images/aws-bangkok-2026/07_Agentic_Commerce_in_Action/IMG_7193.jpg",
+                "images/aws-bangkok-2026/07_Agentic_Commerce_in_Action/IMG_7198.jpg",
+              ],
+            },
+            {
+              num: "08",
+              title: "Core Banking Transformation using AI-DLC — Thai Credit Bank",
+              track: "Industry",
+              speaker: "DoiT × Thai Credit Bank",
+              references: [
+                { name: "Dr. Richard Kang", role: "Field Engineer Lead, APJ", org: "DoiT International", url: "https://www.doit.com" },
+                { name: "Suksant Sae Lor", role: "Chief Technology Officer", org: "Thai Credit Bank", url: "https://www.thaicreditbank.com" },
+                { name: "Kiro by AWS", org: "AI development collaborator", url: "https://kiro.dev" },
+              ],
+              cover: "images/aws-bangkok-2026/08_Core_Banking_Transformation_using_AI-DLC_on_AWS/IMG_7208.jpg",
+              execSummary: "ปฏิรูป Core Banking โดยเปลี่ยน SDLC แบบเดิม → AI-DLC — AI เป็นผู้ร่วมงานหลักทุกขั้นตอน แต่มนุษย์ยังถือการตัดสินใจสำคัญ — ใช้ Augmented AI + Kiro + Evaluation-Driven Development เป็น Quality Gate — เป้าหมายคือคุณภาพ ไม่ใช่ความเร็ว",
+              keyTakeaways: [
+                { h: "AI = Central Collaborator", b: "Inception → Construction → Operations — เสนอคำถาม ร่างข้อกำหนด สร้างระบบตรวจสอบ" },
+                { h: "Reverse Engineering ด้วย AI", b: "Kiro เข้าใจตรรกะธุรกิจซับซ้อนในระบบเดิมเพื่อ Modernize" },
+                { h: "คุณภาพ > ความเร็ว", b: "Simplify the complexity — ไม่ใช่แค่เร็วขึ้น" },
+                { h: "หลักฐานเชิงปริมาณ", b: "ทุก artifact AI ต้องมี Human validation record — Persistent context" },
+                { h: "Human Accountability", b: "ความรับผิดชอบของมนุษย์ตัดสินผลลัพธ์สุดท้าย" },
+              ],
+              definitions: [
+                { term: "AI-DLC", def: "AI เสนอคำถาม / ข้อกำหนด / แผนงาน / artifacts ตั้งแต่ต้น — ลดเวลาประชุมและ gap การตีความ" },
+                { term: "Augmented AI", def: "AI ส่งเสริมมนุษย์ — ไม่ใช่ Autonomous ที่มนุษย์ไม่ตัดสินใจ" },
+                { term: "EDD (Evaluation-Driven Development)", def: "Quality Gate สำหรับ AI-DLC — Continuous Evaluation ตั้งแต่ Develop → Production" },
+                { term: "Kiro", def: "เครื่องมือ AI Collaborator — เข้าใจ Core Banking + Reverse Engineering" },
+              ],
+              openQuestions: [
+                "AI สร้างข้อสันนิษฐานเอง / ปลอมข้อมูล — ความท้าทายในการ Validate",
+                "บทบาท Spec/Dev/Test เริ่ม Blurry เมื่อมี Kiro — ต้องนิยามใหม่",
+                "Advanced model ในงาน Architecture — “คิดมาก” ทำให้เสีย Token",
+              ],
+              actionItems: [
+                "Human Control Points — Kiro review, Registry approval, Production sign-off",
+                "Knowledge Infrastructure — AI เข้าใจบริบทองค์กรอย่างต่อเนื่อง",
+                "ใช้ AI Reverse Engineering ระบบ Legacy หา insight ที่ตกหล่น",
+              ],
+              images: [
+                "images/aws-bangkok-2026/08_Core_Banking_Transformation_using_AI-DLC_on_AWS/IMG_7202.jpg",
+                "images/aws-bangkok-2026/08_Core_Banking_Transformation_using_AI-DLC_on_AWS/IMG_7206.jpg",
+                "images/aws-bangkok-2026/08_Core_Banking_Transformation_using_AI-DLC_on_AWS/IMG_7208.jpg",
+              ],
+            },
+            {
+              num: "09",
+              title: "From Silos to AI Assistance — Thai Oil IK-Q",
+              track: "Industry",
+              speaker: "AWS × Thai Oil PCL",
+              references: [
+                { name: "Sitharin Kongsuksoon", role: "Senior Solutions Architect", org: "Amazon Web Services (AWS)", url: "https://aws.amazon.com" },
+                { name: "Tasama Sanprasert", role: "VP, Digitalization", org: "Thai Oil PCL", url: "https://www.thaioilgroup.com" },
+                { name: "Tichanat Ruangsri", role: "Data Science Specialist", org: "Thai Oil PCL", url: "https://www.thaioilgroup.com" },
+              ],
+              cover: "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7225.jpg",
+              execSummary: "ไทยออยล์เปลี่ยนจากการค้นหาด้วยแรงงานคน → แพลตฟอร์ม GenAI “IK-Q” (Intelligence Knowledge-Query) บน Bedrock เพื่อปลดล็อกความรู้วิศวกรรม 64 ปี ในเวลาวินาทีแทนวัน — Benefit/Investment Ratio 105 และยกระดับสู่ Digital Refinery",
+              keyTakeaways: [
+                { h: "ปัญหาต้นทุนเวลา 14,400 ชม./ปี", b: "วิศวกรค้นเอกสารแสนฉบับ — IK-Q ลดเหลือไม่กี่นาที/วินาที" },
+                { h: "Context Matters", b: "คำถามเดียวอาจมีคำตอบต่างกันตามอุปกรณ์/วัสดุ/เงื่อนไข — ต้อง Domain-specific" },
+                { h: "5 Domain Expert Agents", b: "วิศวกรตรวจสอบ · กระบวนการผลิต · การเผาไหม้ · นักวิเคราะห์ตลาดน้ำมัน · L&D" },
+                { h: "Agentic + Semantic + Curated", b: "Thinks → Understands → Cites — ทุกคำตอบมีหลักฐานจริง" },
+                { h: "BIR 105 · Best Practice", b: "Benefit per Investment Ratio 105 — ความปลอดภัยและพัฒนาต่อเนื่อง" },
+              ],
+              definitions: [
+                { term: "IK-Q (Intelligence Knowledge-Query)", def: "แพลตฟอร์ม AI ของไทยออยล์เพื่อสืบค้นคลังความรู้ภายในองค์กร" },
+                { term: "Agentic Layer (Thinks)", def: "แยกคำถาม / วิเคราะห์เหตุผล / ตรวจสอบความถูกต้อง" },
+                { term: "Semantic Layer (Understands)", def: "เข้าใจความหมายเฉพาะของอุปกรณ์ / วัสดุ / มาตรฐานวิศวกรรม" },
+                { term: "Curated Knowledge (Cites)", def: "คัดกรองโดย SME — AI อ้างอิงคำตอบจากข้อกำหนดจริง" },
+                { term: "Digital Refinery", def: "วิสัยทัศน์เปลี่ยนโรงกลั่นแบบดั้งเดิม → ขับเคลื่อนด้วยข้อมูล/AI" },
+              ],
+              openQuestions: [
+                "Data Hallucination — แม้มีระบบอ้างอิง AI ยังอาจสร้างข้อสันนิษฐานเอง",
+                "IP Protection — ไม่ให้ข้อมูลความลับองค์กรหลุดออกภายนอก",
+                "การบูรณาการ Energy Partner Ecosystem ในอนาคต",
+              ],
+              actionItems: [
+                "เริ่มใน Use Case ซับซ้อนข้ามส่วนงาน (Root Cause Diagnosis)",
+                "ใช้สถาปัตยกรรม Multi-Layer (Agentic + Semantic + Cites)",
+                "วางบนโครงสร้างพื้นฐานปลอดภัย — Bedrock + OpenSearch ใน Landing Zone",
+              ],
+              images: [
+                "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7213.jpg",
+                "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7220.jpg",
+                "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7225.jpg",
+                "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7235.jpg",
+                "images/aws-bangkok-2026/09_From_Silos_to_AI_Assistance/IMG_7236.jpg",
+              ],
+            },
+            {
+              num: "10",
+              title: "Booth Floor — Smart Machines, Snowflake, Palo Alto",
+              track: "Expo",
+              speaker: "Sponsor Live Demos",
+              references: [
+                { name: "Smart Machines (highlight)", org: "Physical AI for Smart Manufacturing", url: "https://smartmachines.io" },
+                { name: "Snowflake Cortex Agent", org: "5-step demo: Detect → Forecast → Validate → Explain → Ask", url: "https://www.snowflake.com/en/data-cloud/cortex/" },
+                { name: "Palo Alto Networks — Secure AI", org: "Unified AI Security platform", url: "https://www.paloaltonetworks.com" },
+              ],
+              cover: "images/aws-bangkok-2026/10_Booth/IMG_7041.jpg",
+              execSummary: "โซนบูธของงานเป็น “Lab จริงของแนวคิดทั้งหมด” ที่นำเสนอใน sessions — ไฮไลต์คือ Smart Machines ที่โชว์ Physical AI สำหรับ Smart Manufacturing แบบ Live Demo: Multi-Agent บน Bedrock AgentCore ดูแล fleet 45 เครื่องในเวลาจริง พร้อม Predictive Maintenance, Anomaly Detection และ Fleet Map · เสริมด้วย Snowflake Cortex Agent (5-step storyline: Detect → Forecast → Validate → Explain → Ask) และ Palo Alto Networks ที่เสนอ Unified AI Security platform — ทั้งหมดทำงานบนโครงสร้างพื้นฐานของ AWS เพื่อพิสูจน์ว่าแนวคิดจากเวทีหลักสามารถลงมือได้จริงในวันเดียว",
+              keyTakeaways: [
+                { h: "Smart Machines — Physical AI สำหรับ Smart Manufacturing", b: "Live demo บน TV จอใหญ่ + laptop architecture explorer — แสดง Fleet Overview 45 เครื่อง (33 operational · 1 critical · 11 offline) ของ excavators, trucks, tank trucks, generators, pumps, 3D printers หลายโรงงาน บนหน้าจอเดียว" },
+                { h: "Predictive Maintenance: Hydraulic Filter", b: "AI agent วิเคราะห์ pressure trend จาก sensor → คาดการณ์ว่าต้อง replace Hydraulic Filter ภายในกี่ชั่วโมงข้างหน้า ก่อนเกิด downtime จริง (proactive)" },
+                { h: "Anomaly Detection: Tank Tension", b: "Left track tension sensor sending irregular readings → ระบบ flag ทันทีโดยไม่ต้องตั้ง threshold คงที่ — เพราะ AI เรียนรู้ baseline ของแต่ละเครื่องเฉพาะตัว" },
+                { h: "Multi-Agent Architecture บน AWS", b: "Strands Agents SDK orchestrate · Amazon Bedrock AgentCore (Runtime · Memory · Gateway · Identity) · Amazon Bedrock เป็น LLM layer · Amazon Nova สำหรับ multimodal · AWS IoT SiteWise รับ telemetry จาก equipment" },
+                { h: "Snowflake Cortex Agent — 5-step storyline", b: "Detect (Dynamic Tables, Big Electronics, 71% accuracy) → Forecast (ML.FORECAST 14-day demand) → Validate (ML.ANOMALY flag outliers) → Explain (Cortex AI Claude tags docs CRITICAL) → Ask (Cortex Agent ตอบเป็นภาษาอังกฤษ) — 3 independent AI signals + multi-tool agent, all in Snowflake, ไม่มี ML platform หรือ orchestrator แยก" },
+                { h: "Palo Alto — Secure AI. Fuel innovation.", b: "Unified security platform ที่ทำให้ AI adoption ไม่ต้องแลกกับช่องโหว่ด้านความปลอดภัย — เน้น defense จากภัยใหม่อย่าง Prompt Injection, PII Leakage ที่งานสัมมนาเตือนใน DataDog session" },
+              ],
+              definitions: [
+                { term: "Physical AI", def: "AI ที่ทำงานร่วมกับโลกจริง — รับสัญญาณจาก sensors/IoT, ประเมินสถานะอุปกรณ์, และตัดสินใจ/แจ้งเตือนแบบ real-time แทนการอยู่บน text/dialog เพียงอย่างเดียว" },
+                { term: "Strands Agents SDK", def: "AWS SDK สำหรับสร้าง agent orchestration — เชื่อม Bedrock AgentCore เข้ากับ logic ของผู้พัฒนา และจัดการ tool calls / memory / multi-agent coordination" },
+                { term: "AWS IoT SiteWise", def: "บริการ AWS สำหรับเก็บ + จัดโครงสร้าง telemetry จากอุปกรณ์อุตสาหกรรม (sensors, PLC, SCADA) — ทำให้ AI agents เข้าถึงข้อมูลเครื่องจักรเป็น time-series ที่ตีความได้" },
+                { term: "Predictive Maintenance", def: "การคาดการณ์การเสียก่อนเกิด — ใช้ trend analysis บน sensor signals (เช่น pressure, vibration) เพื่อกำหนดเวลาเปลี่ยนชิ้นส่วน — แตกต่างจาก Anomaly Detection ตรงที่มี horizon ในอนาคต" },
+                { term: "Anomaly Detection", def: "การตรวจจับพฤติกรรมที่ผิดปกติจาก baseline ของเครื่องเฉพาะตัว — ไม่ต้องตั้ง static threshold เพราะ AI เรียนรู้ pattern ปกติของเครื่องนั้นๆ" },
+                { term: "Snowflake Cortex Agent", def: "เอเจนต์ใน Snowflake ที่รวม ML primitives (Forecast, Anomaly) + LLM (Claude) + Cortex Search — ทำงานบน data ที่อยู่ใน Snowflake โดยไม่ต้อง export ออก" },
+              ],
+              openQuestions: [
+                "ความน่าเชื่อถือของ sensor data ในสภาพแวดล้อมโรงงานจริง — ฝุ่น, ความสั่นสะเทือน, การ disconnect เป็นครั้งคราว — agent จะแยก noise vs. real anomaly ได้แค่ไหน",
+                "การ scale Multi-Agent ในระบบที่มีเครื่องจักรหลายพันเครื่อง · หลายโรงงาน · หลาย time-zone — ต้นทุน token vs. ความถี่ในการ inference",
+                "การจัดการ False Positive — alert ที่ผิดบ่อยทำให้ operator ignore alert ที่จริง (alert fatigue)",
+                "การ integrate กับ ERP/CMMS เดิมขององค์กร — เมื่อ agent แจ้งให้เปลี่ยนชิ้นส่วน จะออก work order อัตโนมัติได้ไหม",
+                "การ handle equipment ที่ไม่มี telemetry — บางเครื่องเก่ามากไม่มี sensor — ใช้กลยุทธ์อะไรในการรวมเข้า fleet view เดียวกัน",
+              ],
+              actionItems: [
+                "ทดลอง Bedrock AgentCore + Strands Agents SDK บน 1-2 equipment ที่มี telemetry สมบูรณ์ก่อน — เริ่ม use case ง่ายเช่น Hydraulic Filter หรือ Bearing Temperature trending",
+                "ประเมิน AWS IoT SiteWise เพื่อรวม PLC/SCADA/sensor หลายยี่ห้อให้เป็น schema เดียว — เป็น foundation ที่ agent ต้องการ",
+                "ออกแบบ Multi-Agent architecture แบบ Do One Thing (เช่นเดียวกับ BOTNOI session 05): Sensor Agent · Anomaly Agent · Maintenance Planner Agent · Work Order Agent — แต่ละ agent มี prompt สั้น ตรงประเด็น",
+                "กำหนด Human Checkpoint ก่อน agent สร้าง work order จริง — เริ่มจาก human-in-the-loop, ทยอย automate เมื่อมั่นใจ",
+                "ทดลอง Snowflake Cortex Agent บนชุดข้อมูล operations ของตนเอง — ดูว่า Detect→Forecast→Validate workflow ใช้ได้กับ KPI ใดบ้าง",
+                "วาง Palo Alto AI Security เป็น guardrail เมื่อ scale agent ออกนอก lab — กัน Prompt Injection / PII Leakage ตามที่ DataDog session เตือน",
+              ],
+              images: [
+                "images/aws-bangkok-2026/10_Booth/IMG_7041.jpg",
+                "images/aws-bangkok-2026/10_Booth/IMG_7042.jpg",
+                "images/aws-bangkok-2026/10_Booth/IMG_7044.jpg",
+                "images/aws-bangkok-2026/10_Booth/IMG_7030.jpg",
+                "images/aws-bangkok-2026/10_Booth/IMG_7036.jpg",
+                "images/aws-bangkok-2026/10_Booth/IMG_7065.jpg",
+              ],
+            },
+          ],
+          glossary: [
+            { term: "Agentic AI", def: "ระบบ AI ที่ทำงานเชิงรุก — วางแผน, ใช้เครื่องมือ, ตัดสินใจหลายขั้นโดยไม่ต้องมีคนสั่งทุกขั้น" },
+            { term: "AI-DLC", def: "AI-Driven Development Lifecycle — AI ร่วมงานทุกขั้น ตั้งแต่ Inception → Construction → Operations" },
+            { term: "Frontier Agents", def: "Autonomous · Scalable · Long-running — เอเจนต์ที่ทำงานต่อเนื่องโดยไม่ต้องมีคนแทรกแซง" },
+            { term: "Amazon Bedrock AgentCore", def: "แพลตฟอร์ม AWS สำหรับสร้าง/deploy/manage AI Agents — Runtime · Memory · Gateway · Identity" },
+            { term: "Augmented AI", def: "AI เสริมมนุษย์ — มนุษย์ยังเป็นเจ้าของการตัดสินใจสำคัญ (ตรงข้ามกับ Autonomous AI)" },
+            { term: "EDD (Evaluation-Driven Development)", def: "ระบบ Quality Gate ที่ทำ Continuous Evaluation ตั้งแต่ Develop → Production" },
+            { term: "Open Iceberg Lake House", def: "สถาปัตยกรรมข้อมูลแบบเปิดที่รวม Data Lake + Warehouse บน Apache Iceberg" },
+            { term: "MCP (Model Context Protocol)", def: "Protocol เชื่อมต่อ AI เข้ากับเครื่องมือ/ข้อมูลภายนอก — M365, JIRA, CRM, ฯลฯ" },
+            { term: "LLM Observability", def: "การตรวจสอบที่ครอบคลุม Prompts, Tools, Evals, Security, PII — มากกว่า Golden Signals เดิม" },
+            { term: "The Three Creeps", def: "Token Creep · Model Drift · Uncached Calls — risk ต้นทุน 3 ประการของ LLM" },
+            { term: "Do One Thing", def: "ปรัชญาออกแบบ Agent — ทำหน้าที่เดียว เพื่อความแม่นยำและประหยัด Token" },
+            { term: "Golden Data Set", def: "Prompt + Source of Truth — เกณฑ์ทดสอบและประเมินคุณภาพ AI" },
+            { term: "LLM-as-a-Judge", def: "ใช้ LLM ระดับสูงประเมินผลของโมเดลอื่น — Correctness, Completeness, Helpfulness" },
+            { term: "Human-in-the-Loop", def: "มนุษย์ตรวจสอบ/อนุมัติในขั้นตอนสำคัญของ AI pipeline" },
+            { term: "Faithfulness", def: "AI ตอบตรงตามข้อเท็จจริง — ป้องกัน Hallucination" },
+            { term: "Denial of Wallet", def: "ภัยรูปแบบใหม่ — ยิง request เพื่อใช้งบ API/Token ขององค์กรหมด" },
+          ],
+          booths: [
+            {
+              key: "industries",
+              name: "Industries",
+              count: 11,
+              partners: [
+                { name: "DailiTech Co., Ltd.", desc: "AWS Advanced Tier Partner ไทย · Migration / DevOps / Data Analytics / AI-ML / Security (since 2014)", url: "https://www.dailitech.com" },
+                { name: "Cogrion", desc: "AWS Summit Bangkok 2026 partner — ข้อมูล public มีจำกัด · สอบถามเพิ่มเติมที่ booth", url: null },
+                { name: "Dakok Company Limited", desc: "AWS Migrate & Modernize Partner — Thai market focus, cloud innovation solutions", url: "https://www.dakok.net" },
+                { name: "SiS Distribution (Thailand) PCL", desc: "AWS Distribution Partner — ผู้จัดจำหน่ายโซลูชันคลาวด์รายใหญ่ของไทย", url: "https://www.sisthai.com" },
+                { name: "Inteltion Co., Ltd.", desc: "ที่ปรึกษา Big Data & Analytics ไทย · Data Lake / Visualization / Chatbot / RPA", url: "https://www.inteltion.com" },
+                { name: "TMES Co., Ltd.", desc: "AWS Consulting Partner · Retail & Enterprise Digital Transformation (ASEAN focus)", url: "https://www.tmes.co.th" },
+                { name: "GitLab", desc: "DevSecOps platform — application เดียวจัดการทั้ง software lifecycle", url: "https://about.gitlab.com" },
+                { name: "TiDB (PingCAP)", desc: "Distributed SQL database — MySQL-compatible · HTAP transactional + analytical at scale", url: "https://www.pingcap.com" },
+                { name: "Cast AI", desc: "Kubernetes cost optimization — automation ตัด cloud cost 60%+ บน EKS/GKE/AKS", url: "https://cast.ai" },
+                { name: "ERT — The Enterprise Resources Training Co., Ltd.", desc: "ศูนย์ฝึกอบรม IT #1 ไทย · AWS Authorized Training Partner + exam center", url: "https://www.ert.co.th" },
+                { name: "Trainocate", desc: "IT training ระดับ APAC · AWS, Azure, GCP, Security, AI certifications", url: "https://www.trainocate.com" },
+              ],
+            },
+            {
+              key: "data",
+              name: "Data & Analytics",
+              count: 10,
+              partners: [
+                { name: "Palo Alto Networks", desc: "Cybersecurity platform · Secure AI · Cortex · Prisma Cloud · Strata", url: "https://www.paloaltonetworks.com" },
+                { name: "Snowflake", desc: "AI Data Cloud · Iceberg Lake House · Cortex Agent · governed data sharing บน AWS", url: "https://www.snowflake.com" },
+                { name: "CelerData (now PhoenixAI)", desc: "Real-time analytics database (StarRocks) · primary key upserts · ClickHouse alternative", url: "https://celerdata.com" },
+                { name: "SAS Software", desc: "Analytics & AI · Viya cloud · advanced statistics · model deployment", url: "https://www.sas.com" },
+                { name: "Lark", desc: "All-in-one work suite (ByteDance) · chat + docs + sheet + calendar + video", url: "https://www.larksuite.com" },
+                { name: "IIJ", desc: "Internet Initiative Japan · managed cloud, network, SOC ใน APAC", url: "https://www.iij.ad.jp" },
+                { name: "NTT Data Inc., Thailand", desc: "Global SI · AWS managed services · digital transformation · multi-cloud", url: "https://www.nttdata.com/global/en/" },
+                { name: "Redis", desc: "Real-time in-memory database · cache · vector DB · session store · leaderboards", url: "https://redis.io" },
+                { name: "Fivetran", desc: "Automated data movement · 500+ connectors moving data into warehouses/lakes", url: "https://www.fivetran.com" },
+              ],
+            },
+            {
+              key: "migration",
+              name: "Migration & Modernization",
+              count: 9,
+              partners: [
+                { name: "Datadog", desc: "Observability + Security platform · APM · Infra · LLM Observability · SIEM", url: "https://www.datadoghq.com" },
+                { name: "11:11 Systems", desc: "Managed cloud / connectivity / data protection · AWS Direct Connect · DRaaS · BaaS", url: "https://1111systems.com" },
+                { name: "ICS Compute", desc: "AWS Premier Partner (Indonesia/Singapore/Thailand) · Enterprise AI · Migration", url: "https://icscompute.com" },
+                { name: "Xtremax", desc: "Singapore AWS Premier MSP · Cloud Managed Services · App Modernisation · Data/ML", url: "https://www.xtremax.com" },
+                { name: "Com7 Business", desc: "B2B branch ของ Com7 ไทย · IT solutions · hardware · AWS services for enterprise", url: "https://www.com7.co.th" },
+                { name: "ClickHouse", desc: "Real-time analytics column-store DB · OLAP at scale · sub-second queries", url: "https://clickhouse.com" },
+                { name: "Synnex (Thailand) PCL", desc: "ผู้จัดจำหน่าย IT/Cloud ไทย · AWS · Microsoft · hardware distribution", url: "https://www.synnex.co.th" },
+                { name: "ManageEngine", desc: "IT management software (Zoho) · endpoint · ITSM · security · network monitoring", url: "https://www.manageengine.com" },
+                { name: "G-Able", desc: "Thai system integrator · AWS Premier Partner · digital transformation · managed services", url: "https://www.g-able.com" },
+              ],
+            },
+            {
+              key: "ai",
+              name: "Artificial Intelligence",
+              count: 6,
+              partners: [
+                { name: "Accenture", desc: "Global consulting · AWS strategic partner · AI / GenAI implementation at enterprise scale", url: "https://www.accenture.com" },
+                { name: "True IDC", desc: "Thai Premier Tier AWS Partner · managed cloud + AI services + data center", url: "https://www.trueidc.com" },
+                { name: "Kong", desc: "API gateway & service mesh · AI Gateway for LLM traffic · governance · observability", url: "https://konghq.com" },
+                { name: "DoiT", desc: "Cloud expert services · multi-cloud optimization · FinOps · AI advisory (AWS/GCP/Azure)", url: "https://www.doit.com" },
+                { name: "eCloudvalley Digital Technology", desc: "AWS Premier Tier Partner ใน Greater China + ASEAN · Security · Data · SAP · DevOps", url: "https://www.ecloudvalley.com" },
+                { name: "Going Cloud", desc: "AWS GenAI Competency Partner (KKCompany) · RaiX Platform · Generative BI", url: "https://www.goingcloud.io" },
+              ],
+            },
+          ],
+          openQuestionsBoard: [
+            { topic: "Production Readiness", q: "การนำ AI Agents เข้า Production ยังยาก — ต้องจัดการ Logic, Context, Security, Scale" },
+            { topic: "Quality Quantification", q: "GenAI Quality เป็น Subjective — มาตรฐานการวัดเป็นตัวเลขจะเป็นไง" },
+            { topic: "Data Hallucination", q: "แม้มีระบบอ้างอิง AI ยังสร้างข้อสันนิษฐานในสภาพแวดล้อม high-stakes" },
+            { topic: "Golden Dataset Scaling", q: "วิธีขยายการสร้าง Golden Dataset อย่างมีประสิทธิภาพ" },
+            { topic: "3rd Party Risk", q: "พึ่งพา AI provider ภายนอกส่งผลต่อเสถียรภาพภาคการเงินอย่างไร" },
+            { topic: "Role Blurring", q: "Spec/Dev/Test เริ่ม blurry เมื่อมี Kiro — บทบาทใหม่จะเป็นแบบไหน" },
+            { topic: "Security vs Performance", q: "เพิ่มชั้น Prompt Injection / PII กระทบ latency เพียงใด" },
+            { topic: "Model Diversity", q: "เลือก Differentiated Capability ของแต่ละ provider อย่างเหมาะสม" },
+          ],
+        },
+      ];
+
+      /* ==========================================================
+         App
+         ========================================================== */
+      function useTheme() {
+        const [theme, setTheme] = useState(() =>
+          typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches
+            ? "dark" : "light"
+        );
+        useEffect(() => {
+          document.documentElement.classList.toggle("dark", theme === "dark");
+        }, [theme]);
+        return [theme, setTheme];
+      }
+
+      function App() {
+        const [seminarId, setSeminarId] = useState(() => {
+          const raw = (window.location.hash || "").replace("#","");
+          // Strip any session-XX suffix, keep just the seminar id
+          const base = raw.split("/")[0].replace(/^session-\d+$/, "");
+          return base && SEMINARS.find(s => s.id === base) ? base : SEMINARS[0].id;
+        });
+        const [theme, setTheme] = useTheme();
+        const [switcherOpen, setSwitcherOpen] = useState(false);
+        const [openCase, setOpenCase] = useState(null);
+
+        const seminar = SEMINARS.find(s => s.id === seminarId);
+
+        return (
+          <div className="min-h-dvh">
+            <TopBar
+              seminar={seminar}
+              switcherOpen={switcherOpen}
+              setSwitcherOpen={setSwitcherOpen}
+              onSelectSeminar={(id) => {
+                setSeminarId(id); setSwitcherOpen(false);
+                window.location.hash = id;
+              }}
+              theme={theme}
+              setTheme={setTheme}
+            />
+            {seminar.status === "available" ? (
+              <SeminarView seminar={seminar} openCase={openCase} setOpenCase={setOpenCase} />
+            ) : (
+              <ComingSoon seminar={seminar} />
+            )}
+            {openCase && (
+              <CasePanel
+                caseStudy={openCase}
+                onClose={() => setOpenCase(null)}
+                onOpenSession={(num) => {
+                  setOpenCase(null);
+                  // Use hash to trigger Sessions component auto-expand & scroll
+                  requestAnimationFrame(() => { window.location.hash = `session-${num}`; });
+                }}
+              />
+            )}
+          </div>
+        );
+      }
+
+      /* ---------- Top bar with seminar switcher ---------- */
+      function TopBar({ seminar, switcherOpen, setSwitcherOpen, onSelectSeminar, theme, setTheme }) {
+        const ref = useRef(null);
+        useEffect(() => {
+          const onDoc = (e) => { if (ref.current && !ref.current.contains(e.target)) setSwitcherOpen(false); };
+          document.addEventListener("mousedown", onDoc);
+          return () => document.removeEventListener("mousedown", onDoc);
+        }, [setSwitcherOpen]);
+        return (
+          <header className="sticky top-0 z-30 h-[64px] bg-white/85 dark:bg-black/75 backdrop-blur-xl">
+            <div className="max-w-[1240px] mx-auto px-6 sm:px-10 lg:px-14 h-full flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <div className="h-7 w-7 rounded-md bg-accent grid place-items-center text-white">
+                    <Icon name="sparkles" className="h-[14px] w-[14px]" strokeWidth={2.2} />
+                  </div>
+                  <span className="font-semibold tracking-tighter2 text-[15px] font-en">Seminar Recap Hub</span>
+                </div>
+
+                {/* Switcher */}
+                <div ref={ref} className="relative">
+                  <button
+                    onClick={() => setSwitcherOpen(o => !o)}
+                    className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full bg-ink-wash dark:bg-white/[0.06] hover:bg-ink-wash/80 dark:hover:bg-white/[0.10] transition-colors text-[13px]"
+                  >
+                    <span className="font-medium">{seminar.title}</span>
+                    <span className="text-ink-soft text-[11px]">·</span>
+                    <span className="text-ink-soft text-[11px] font-en">{seminar.dateLabel}</span>
+                    <Icon name="chevron-down" className="h-[14px] w-[14px] text-ink-soft" />
+                  </button>
+                  {switcherOpen && (
+                    <div className="absolute top-full left-0 mt-2 w-[340px] rounded-2xl bg-white dark:bg-[#0a0a0a] border border-ink-line dark:border-white/10 shadow-xl shadow-black/5 dark:shadow-black/50 p-1.5 z-50 panel-enter">
+                      <div className="px-3 py-2 text-[11px] uppercase tracking-[0.08em] text-ink-soft">Seminars</div>
+                      {SEMINARS.map(s => (
+                        <button
+                          key={s.id}
+                          onClick={() => onSelectSeminar(s.id)}
+                          className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 hover:bg-ink-wash dark:hover:bg-white/[0.06] transition-colors ${s.id === seminar.id ? "bg-ink-wash dark:bg-white/[0.06]" : ""}`}
+                        >
+                          <div className="h-9 w-12 rounded-md overflow-hidden bg-ink-line dark:bg-white/10 shrink-0">
+                            {s.heroImage && <img src={s.heroImage} alt="" className="h-full w-full object-cover" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-[13px] font-medium truncate">{s.title}</div>
+                            <div className="text-[11px] text-ink-soft font-en">{s.dateLabel}</div>
+                          </div>
+                          {s.id === seminar.id && <Icon name="check" className="h-4 w-4 text-accent" strokeWidth={2.5} />}
+                        </button>
+                      ))}
+                      <div className="mt-1.5 pt-1.5 hairline-t">
+                        <button className="w-full text-left px-3 py-2 rounded-lg text-[12px] text-ink-soft hover:bg-ink-wash dark:hover:bg-white/[0.06] flex items-center justify-between">
+                          <span>+ เพิ่ม Seminar ใหม่</span>
+                          <span className="text-[10px] text-ink-soft">(coming soon)</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <a href="#cases" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Cases</a>
+                <a href="#sessions" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Sessions</a>
+                <a href="#glossary" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Glossary</a>
+                <a href="#actions" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Actions</a>
+                <button
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  className="inline-flex items-center justify-center h-9 w-9 rounded-full hover:bg-ink-wash dark:hover:bg-white/[0.06] transition-colors"
+                  aria-label="Toggle theme"
+                >
+                  <Icon name={theme === "dark" ? "sun" : "moon"} className="h-[17px] w-[17px]" />
+                </button>
+              </div>
+            </div>
+          </header>
+        );
+      }
+
+      /* ---------- Hero ---------- */
+      function Hero({ seminar }) {
+        return (
+          <section className="relative">
+            <div className="relative h-[68vh] min-h-[480px] max-h-[680px] overflow-hidden">
+              <img src={seminar.heroImage} alt="" className="hero-img absolute inset-0 w-full h-full object-cover" loading="eager" />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6 fade-up">
+                <div className="text-[12px] font-medium tracking-[0.16em] uppercase mb-4 inline-flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent"></span>
+                  Recap · <span className="font-en">{seminar.dateLabel}</span> · {seminar.venue}
+                </div>
+                <h1 className="text-[44px] sm:text-[64px] lg:text-[80px] leading-[1.02] font-semibold tracking-tighter2 max-w-4xl">
+                  {seminar.title}
+                </h1>
+                <p className="mt-5 max-w-2xl text-[17px] sm:text-[20px] leading-relaxed text-white/85">
+                  {seminar.subtitle}
+                </p>
+                <div className="mt-2 text-[14px] text-white/65 italic">{seminar.tagline}</div>
+                <div className="mt-8 inline-flex items-center gap-5 text-[14px]">
+                  <a href="#cases" className="text-accent hover:underline underline-offset-4 decoration-1">Start with case studies <span aria-hidden>›</span></a>
+                  <span className="h-3 w-px bg-white/30"></span>
+                  <a href="#sessions" className="text-accent hover:underline underline-offset-4 decoration-1">All sessions <span aria-hidden>›</span></a>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- KPIs ---------- */
+      function Kpis({ kpis }) {
+        return (
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-y-8 lg:gap-y-0 lg:gap-x-10 py-10 lg:py-12 hairline hairline-t stagger">
+            {kpis.map(k => (
+              <div key={k.label} className="py-2">
+                <div className="text-[12px] font-medium text-ink-soft uppercase tracking-wide">{k.label}</div>
+                <div className="mt-2 text-[36px] leading-none font-semibold tracking-tighter2 tabular-nums font-en">{k.value}</div>
+                <div className="mt-2 text-[12px] text-ink-soft">{k.sub}</div>
+              </div>
+            ))}
+          </section>
+        );
+      }
+
+      /* ---------- Themes ---------- */
+      function Themes({ themes }) {
+        return (
+          <section className="py-14 lg:py-20">
+            <div className="text-center max-w-2xl mx-auto fade-up">
+              <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">Three Pillars</div>
+              <h2 className="mt-3 text-[34px] sm:text-[44px] leading-[1.05] font-semibold tracking-tighter2">Three pillars of the day.</h2>
+              <p className="mt-3 text-[16px] text-ink-soft">ทุก session ในงานหมุนรอบสามเรื่องนี้ — และทุก Thai partner พิสูจน์อย่างน้อยหนึ่งแกน</p>
+            </div>
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 stagger">
+              {themes.map(t => (
+                <div key={t.key} className="rounded-3xl bg-ink-wash dark:bg-white/[0.04] p-7">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-2xl bg-white dark:bg-black/40 grid place-items-center text-accent">
+                      <Icon name={t.icon} className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-medium uppercase tracking-wider text-ink-soft">Theme</div>
+                      <div className="text-[20px] font-semibold tracking-tighter2">{t.name}</div>
+                    </div>
+                  </div>
+                  <p className="mt-5 text-[15px] leading-relaxed">{t.essence}</p>
+                  <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">{t.detail}</p>
+                  <div className="mt-6 pt-5 hairline-t flex items-baseline gap-2">
+                    <div className="text-[28px] font-semibold tracking-tighter2 text-accent font-en">{t.metric}</div>
+                    <div className="text-[12px] text-ink-soft">{t.metricLabel}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Impact ribbon ---------- */
+      function ImpactRibbon({ metrics }) {
+        return (
+          <section className="py-14 lg:py-16 hairline-t">
+            <div className="text-center max-w-2xl mx-auto fade-up">
+              <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">By the Numbers</div>
+              <h2 className="mt-3 text-[34px] sm:text-[44px] leading-[1.05] font-semibold tracking-tighter2">Proven impact.</h2>
+            </div>
+            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-10 stagger">
+              {metrics.map((m, i) => (
+                <div key={i} className="text-center">
+                  <div className="text-[40px] sm:text-[48px] font-semibold tracking-tighter2 text-accent font-en">{m.value}</div>
+                  <div className="mt-1 text-[12px] text-ink-soft leading-relaxed">{m.label}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Case studies (centerpiece) ---------- */
+      function CaseStudies({ cases, onOpen }) {
+        return (
+          <section id="cases" className="py-14 lg:py-20 hairline-t">
+            <div className="text-center max-w-2xl mx-auto fade-up">
+              <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">Case Studies</div>
+              <h2 className="mt-3 text-[34px] sm:text-[48px] leading-[1.05] font-semibold tracking-tighter2">Six stories. Six industries.</h2>
+              <p className="mt-3 text-[16px] text-ink-soft">Partners ที่พิสูจน์แล้วว่า Agentic AI, AI-DLC, Data Governance และ Physical AI ส่งผลลัพธ์ที่จับต้องได้</p>
+            </div>
+            <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+              {cases.map((c, i) => {
+                const isLarge = i < 2;
+                return (
+                <button
+                  key={c.id}
+                  onClick={() => onOpen(c)}
+                  className={`case-card group text-left rounded-3xl overflow-hidden bg-ink-wash dark:bg-white/[0.04] hover:bg-ink-wash/80 dark:hover:bg-white/[0.06] transition-colors ${isLarge ? "lg:col-span-2" : ""}`}
+                >
+                  <div className={`case-img-wrap relative ${isLarge ? "aspect-[2.2/1]" : "aspect-[16/9]"}`}>
+                    <img src={c.cover} alt={c.org} className="case-img absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <div className="absolute left-6 bottom-6 right-6 text-white">
+                      <div className="text-[11px] uppercase tracking-[0.12em] opacity-80">{c.tag}</div>
+                      <div className="mt-1 text-[28px] sm:text-[32px] font-semibold leading-[1.1] tracking-tighter2">{c.org}</div>
+                    </div>
+                  </div>
+                  <div className="p-7">
+                    <div className="text-[20px] sm:text-[22px] font-semibold leading-snug tracking-tighter2">{c.headline}</div>
+                    <p className="mt-3 text-[14px] text-ink-soft leading-relaxed line-clamp-2">{c.problem}</p>
+                    <div className="mt-5 grid grid-cols-3 gap-3">
+                      {c.outcomes.map((o, j) => (
+                        <div key={j}>
+                          <div className="text-[20px] sm:text-[22px] font-semibold tracking-tighter2 text-accent font-en">{o.value}</div>
+                          <div className="text-[11px] text-ink-soft mt-0.5 leading-tight">{o.label}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-5 pt-5 hairline-t flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {c.services.slice(0, 3).map((s, k) => (
+                          <span key={k} className="text-[11px] px-2 py-0.5 rounded-full bg-white dark:bg-black/30 text-ink-soft font-en">{s}</span>
+                        ))}
+                        {c.services.length > 3 && <span className="text-[11px] text-ink-soft">+{c.services.length - 3}</span>}
+                      </div>
+                      <div className="inline-flex items-center gap-1 text-[13px] text-accent font-medium">
+                        ดู deep-dive <Icon name="arrow-up-right" className="h-3.5 w-3.5" strokeWidth={2} />
+                      </div>
+                    </div>
+                  </div>
+                </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Case detail panel ---------- */
+      function CasePanel({ caseStudy, onClose, onOpenSession }) {
+        useEffect(() => {
+          const onKey = (e) => { if (e.key === "Escape") onClose(); };
+          document.addEventListener("keydown", onKey);
+          document.body.style.overflow = "hidden";
+          return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+        }, [onClose]);
+        const c = caseStudy;
+        return (
+          <div className="fixed inset-0 z-50 flex justify-end">
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm fade-up" onClick={onClose} />
+            <div className="relative w-full max-w-[820px] h-full bg-white dark:bg-[#0a0a0a] overflow-y-auto panel-enter">
+              <button onClick={onClose} className="sticky top-4 ml-4 z-10 h-9 w-9 rounded-full bg-white/95 dark:bg-black/60 backdrop-blur hover:bg-white dark:hover:bg-black grid place-items-center transition-colors" aria-label="Close">
+                <Icon name="x" className="h-[18px] w-[18px]" />
+              </button>
+              <div className="relative aspect-[2/1] -mt-12 overflow-hidden">
+                <img src={c.cover} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                <div className="absolute left-8 bottom-7 right-8 text-white">
+                  <div className="text-[11px] uppercase tracking-[0.14em] opacity-85">{c.tag}</div>
+                  <div className="mt-1 text-[40px] sm:text-[48px] font-semibold tracking-tighter2 leading-[1]">{c.org}</div>
+                  <div className="mt-3 text-[18px] sm:text-[22px] font-medium opacity-95 leading-snug">{c.headline}</div>
+                </div>
+              </div>
+              <div className="px-8 py-8 space-y-8">
+                <section>
+                  <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-soft">ปัญหา</div>
+                  <p className="mt-2 text-[15px] leading-relaxed">{c.problem}</p>
+                </section>
+                <section>
+                  <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-soft">วิธีแก้ / Solution</div>
+                  <p className="mt-2 text-[15px] leading-relaxed">{c.solution}</p>
+                </section>
+                <section>
+                  <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-soft">ผลลัพธ์</div>
+                  <div className="mt-3 grid grid-cols-3 gap-4">
+                    {c.outcomes.map((o, j) => (
+                      <div key={j} className="rounded-2xl bg-ink-wash dark:bg-white/[0.04] p-4">
+                        <div className="text-[26px] font-semibold tracking-tighter2 text-accent font-en">{o.value}</div>
+                        <div className="text-[12px] text-ink-soft mt-1">{o.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+                <section className="rounded-2xl bg-accent/8 dark:bg-accent/15 p-6">
+                  <div className="text-[18px] leading-snug font-medium italic">&ldquo;{c.quote}&rdquo;</div>
+                </section>
+                <section>
+                  <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-soft">AWS Services / Tech</div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {c.services.map((s, k) => (
+                      <span key={k} className="text-[12px] px-3 py-1 rounded-full bg-ink-wash dark:bg-white/[0.06] text-ink dark:text-white font-en font-medium">{s}</span>
+                    ))}
+                  </div>
+                </section>
+                {c.video && (
+                  <section>
+                    <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-soft">Live Demo</div>
+                    <figure className="mt-3 rounded-xl overflow-hidden bg-black">
+                      <video
+                        src={c.video.src}
+                        poster={c.video.poster}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-auto block"
+                      />
+                      <figcaption className="px-4 py-3 text-[12px] text-ink-soft bg-ink-wash dark:bg-white/[0.04]">{c.video.caption}</figcaption>
+                    </figure>
+                  </section>
+                )}
+                {c.insights?.length > 0 && (
+                  <section>
+                    <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-soft">Insight Slides</div>
+                    <div className="mt-3 space-y-4">
+                      {c.insights.map((it, j) => (
+                        <figure key={j} className="rounded-xl overflow-hidden bg-black">
+                          <img src={it.img} alt={it.caption} className="w-full object-cover" loading="lazy" />
+                          <figcaption className="px-4 py-3 text-[12px] text-ink-soft bg-ink-wash dark:bg-white/[0.04]">{it.caption}</figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                <button onClick={() => onOpenSession(c.session)} className="w-full rounded-2xl bg-ink dark:bg-white text-white dark:text-black px-5 py-3.5 text-[14px] font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                  อ่าน Session เต็ม
+                  <Icon name="arrow-right" className="h-[15px] w-[15px]" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      /* ---------- Sessions list ---------- */
+      function Sessions({ sessions, seminar }) {
+        const [track, setTrack] = useState("All");
+        const [expanded, setExpanded] = useState(new Set());
+        const tracks = ["All", ...Array.from(new Set(sessions.map(s => s.track)))];
+        const filtered = track === "All" ? sessions : sessions.filter(s => s.track === track);
+
+        // Auto-expand on URL hash like #session-06
+        useEffect(() => {
+          const handleHash = () => {
+            const m = (window.location.hash || "").match(/^#session-(\d+)/);
+            if (m) {
+              const num = m[1];
+              setTrack("All");
+              setExpanded(prev => { const n = new Set(prev); n.add(num); return n; });
+              requestAnimationFrame(() => {
+                const el = document.getElementById(`session-${num}`);
+                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+              });
+            }
+          };
+          handleHash();
+          window.addEventListener("hashchange", handleHash);
+          return () => window.removeEventListener("hashchange", handleHash);
+        }, []);
+
+        const toggle = (num) => setExpanded(prev => {
+          const n = new Set(prev);
+          n.has(num) ? n.delete(num) : n.add(num);
+          return n;
+        });
+
+        const expandAll = () => setExpanded(new Set(filtered.map(s => s.num)));
+        const collapseAll = () => setExpanded(new Set());
+
+        const allExpanded = filtered.length > 0 && filtered.every(s => expanded.has(s.num));
+
+        return (
+          <section id="sessions" className="py-14 lg:py-20 hairline-t">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">Sessions</div>
+                <h2 className="mt-2 text-[34px] sm:text-[44px] leading-[1.05] font-semibold tracking-tighter2">All sessions · {filtered.length}</h2>
+                <p className="mt-2 text-[13px] text-ink-soft">คลิกที่ session เพื่อขยายเนื้อหา 5 ส่วนแบบเต็ม — Ctrl/⌘+F ค้นได้ทั้งหน้า</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="inline-flex rounded-full bg-ink-wash dark:bg-white/[0.06] p-0.5 text-[12px]">
+                  {tracks.map(t => (
+                    <button key={t} onClick={() => setTrack(t)} className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${track === t ? "pill-active" : "text-ink-soft hover:text-ink dark:hover:text-white"}`}>{t}</button>
+                  ))}
+                </div>
+                <button onClick={allExpanded ? collapseAll : expandAll} className="text-[12px] text-accent hover:underline underline-offset-4 decoration-1">
+                  {allExpanded ? "Collapse all" : "Expand all"}
+                </button>
+              </div>
+            </div>
+            <div className="space-y-0">
+              {filtered.map(s => {
+                const isOpen = expanded.has(s.num);
+                return (
+                  <div key={s.num} id={`session-${s.num}`} className="hairline scroll-mt-24">
+                    <button
+                      onClick={() => toggle(s.num)}
+                      className="w-full text-left grid grid-cols-[60px_1fr_auto] sm:grid-cols-[60px_1fr_140px_auto] items-center gap-4 py-5 hover:bg-ink-wash/60 dark:hover:bg-white/[0.03] transition-colors group"
+                    >
+                      <div className="text-[12px] font-mono text-ink-soft">{s.num}</div>
+                      <div className="min-w-0">
+                        <div className="text-[15px] sm:text-[17px] font-medium leading-snug">{s.title}</div>
+                        <div className="text-[12px] text-ink-soft mt-0.5">{s.speaker}</div>
+                      </div>
+                      <div className="hidden sm:block text-[12px] text-ink-soft">{s.track}</div>
+                      <Icon name="chevron-down" className={`h-4 w-4 text-ink-soft group-hover:text-accent transition-all ${isOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {isOpen && <SessionContent session={s} seminar={seminar} />}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Inline session content (NotebookLM 5-part) ---------- */
+      function SessionContent({ session, seminar }) {
+        const s = session;
+        return (
+          <div className="pb-10 pt-2 pl-0 sm:pl-[76px] pr-0 sm:pr-4 panel-enter">
+            {s.cover && (
+              <div className="relative rounded-2xl overflow-hidden mb-8 aspect-[2.6/1]">
+                <img src={s.cover} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                <div className="absolute left-6 bottom-5 right-6 text-white">
+                  <div className="text-[11px] uppercase tracking-[0.14em] opacity-85 font-en">Session {s.num} · {s.track}</div>
+                  <div className="mt-1 text-[24px] sm:text-[30px] font-semibold tracking-tighter2 leading-tight">{s.title}</div>
+                </div>
+              </div>
+            )}
+            <div className="space-y-8 max-w-[760px]">
+              {s.references?.length > 0 && (
+                <PartBlock label="ผู้บรรยายและแหล่งอ้างอิง" eyebrow="References & Contacts">
+                  <ul className="space-y-2.5">
+                    {s.references.map((r, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <div className="h-8 w-8 shrink-0 rounded-full bg-ink-wash dark:bg-white/[0.06] grid place-items-center text-[12px] font-medium">
+                          {r.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase()}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[14px] font-medium leading-snug">{r.name}{r.role && <span className="text-ink-soft font-normal"> · {r.role}</span>}</div>
+                          <div className="text-[12px] text-ink-soft mt-0.5">
+                            {r.org}
+                            {r.url && <a href={r.url} target="_blank" rel="noopener" className="ml-2 text-accent hover:underline underline-offset-2 inline-flex items-center gap-0.5">visit ↗</a>}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </PartBlock>
+              )}
+              <PartBlock label="บทสรุปผู้บริหาร" eyebrow="Part 1 · Executive Summary">
+                <p className="text-[15px] leading-relaxed">{s.execSummary}</p>
+              </PartBlock>
+              {s.keyTakeaways?.length > 0 && (
+                <PartBlock label="ประเด็นสำคัญ" eyebrow={`Part 2 · Key Takeaways · ${s.keyTakeaways.length} ข้อ`}>
+                  <ul className="space-y-4">
+                    {s.keyTakeaways.map((k, i) => (
+                      <li key={i} className="flex items-baseline gap-3">
+                        <span className="text-[11px] font-mono text-accent tabular-nums">0{i+1}</span>
+                        <div>
+                          <div className="text-[15px] font-medium">{k.h}</div>
+                          <div className="text-[13px] text-ink-soft mt-0.5 leading-relaxed">{k.b}</div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </PartBlock>
+              )}
+              {s.definitions?.length > 0 && (
+                <PartBlock label="นิยามและแนวคิด" eyebrow="Part 3 · Definitions & Concepts">
+                  <div className="space-y-3">
+                    {s.definitions.map((d, i) => (
+                      <details key={i} className="group rounded-xl bg-ink-wash dark:bg-white/[0.04] overflow-hidden">
+                        <summary className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-ink-wash/80 dark:hover:bg-white/[0.06] transition-colors">
+                          <span className="text-[14px] font-medium">{d.term}</span>
+                          <Icon name="chevron-down" className="chev h-4 w-4 text-ink-soft" />
+                        </summary>
+                        <div className="px-4 pb-4 text-[13px] text-ink-soft leading-relaxed">{d.def}</div>
+                      </details>
+                    ))}
+                  </div>
+                </PartBlock>
+              )}
+              {s.openQuestions?.length > 0 && (
+                <PartBlock label="ประเด็นที่ยังต้องค้นหาต่อ" eyebrow="Part 4 · Open Questions">
+                  <ul className="space-y-2.5">
+                    {s.openQuestions.map((q, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <Icon name="help-circle" className="h-4 w-4 mt-0.5 text-ink-soft shrink-0" />
+                        <span className="text-[14px] leading-relaxed">{q}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </PartBlock>
+              )}
+              {s.actionItems?.length > 0 && (
+                <PartBlock label="สิ่งที่ต้องทำต่อ" eyebrow="Part 5 · Action Items">
+                  <ul className="space-y-2.5">
+                    {s.actionItems.map((a, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <Icon name="arrow-right" className="h-4 w-4 mt-0.5 text-accent shrink-0" strokeWidth={2.2} />
+                        <span className="text-[14px] leading-relaxed">{a}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </PartBlock>
+              )}
+              {s.images?.length > 0 && (
+                <PartBlock label="สไลด์อ้างอิง" eyebrow="Reference Slides">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {s.images.map((img, i) => (
+                      <a key={i} href={img} target="_blank" rel="noopener" className="block rounded-lg overflow-hidden bg-black aspect-[4/3]">
+                        <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
+                      </a>
+                    ))}
+                  </div>
+                </PartBlock>
+              )}
+              {s.num === "10" && seminar?.booths && (
+                <BoothDirectory zones={seminar.booths} />
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      /* ---------- Booth Directory (Session 10 only) ---------- */
+      function BoothDirectory({ zones }) {
+        const [activeZone, setActiveZone] = useState("all");
+        const [q, setQ] = useState("");
+        const totalCount = zones.reduce((s, z) => s + z.partners.length, 0);
+
+        const filtered = useMemo(() => {
+          const ql = q.trim().toLowerCase();
+          return zones
+            .filter(z => activeZone === "all" || z.key === activeZone)
+            .map(z => ({
+              ...z,
+              partners: z.partners.filter(p =>
+                !ql || p.name.toLowerCase().includes(ql) || (p.desc || "").toLowerCase().includes(ql)
+              ),
+            }))
+            .filter(z => z.partners.length > 0);
+        }, [zones, activeZone, q]);
+
+        const visibleCount = filtered.reduce((s, z) => s + z.partners.length, 0);
+
+        return (
+          <PartBlock label="Booth Directory · 4 Zones" eyebrow={`Partners · ${totalCount} บริษัท ใน 4 zones`}>
+            <div className="flex flex-wrap items-center gap-3 mb-5">
+              <div className="inline-flex flex-wrap rounded-full bg-ink-wash dark:bg-white/[0.06] p-0.5 text-[12px]">
+                <button onClick={() => setActiveZone("all")} className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${activeZone === "all" ? "pill-active" : "text-ink-soft hover:text-ink dark:hover:text-white"}`}>
+                  All <span className="opacity-60 ml-1">{totalCount}</span>
+                </button>
+                {zones.map(z => (
+                  <button key={z.key} onClick={() => setActiveZone(z.key)} className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${activeZone === z.key ? "pill-active" : "text-ink-soft hover:text-ink dark:hover:text-white"}`}>
+                    {z.name} <span className="opacity-60 ml-1">{z.partners.length}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="relative ml-auto">
+                <Icon name="search" className="h-[14px] w-[14px] absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search partner..." className="h-8 w-[200px] rounded-full pl-8 pr-3 text-[12px] bg-ink-wash dark:bg-white/[0.06] focus:outline-none focus:bg-white dark:focus:bg-white/[0.10] transition-all" />
+              </div>
+            </div>
+            {visibleCount === 0 ? (
+              <div className="text-center py-12 text-ink-soft text-[14px]">ไม่พบ partner ที่ตรงกับ "{q}"</div>
+            ) : (
+              <div className="space-y-7">
+                {filtered.map(zone => (
+                  <div key={zone.key}>
+                    <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-accent mb-3">{zone.name} · {zone.partners.length}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {zone.partners.map((p, i) => (
+                        <a
+                          key={i}
+                          href={p.url || "#"}
+                          target={p.url ? "_blank" : undefined}
+                          rel={p.url ? "noopener" : undefined}
+                          onClick={(e) => { if (!p.url) e.preventDefault(); }}
+                          className={`group rounded-xl p-3.5 transition-colors ${p.url ? "bg-ink-wash dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] cursor-pointer" : "bg-ink-wash/50 dark:bg-white/[0.02] cursor-default"}`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="text-[13px] font-medium leading-snug">{p.name}</div>
+                            {p.url && <Icon name="arrow-up-right" className="h-3.5 w-3.5 text-ink-soft group-hover:text-accent shrink-0 mt-0.5 transition-colors" strokeWidth={2} />}
+                          </div>
+                          <div className="text-[12px] text-ink-soft mt-1 leading-relaxed">{p.desc}</div>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </PartBlock>
+        );
+      }
+
+      function PartBlock({ label, eyebrow, children }) {
+        return (
+          <section>
+            <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-soft font-en">{eyebrow}</div>
+            <h3 className="mt-1 text-[22px] font-semibold tracking-tighter2 mb-4">{label}</h3>
+            {children}
+          </section>
+        );
+      }
+
+      /* ---------- Glossary ---------- */
+      function Glossary({ items }) {
+        const [q, setQ] = useState("");
+        const filtered = items.filter(it => !q || it.term.toLowerCase().includes(q.toLowerCase()) || it.def.includes(q));
+        return (
+          <section id="glossary" className="py-14 lg:py-20 hairline-t">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">Glossary</div>
+                <h2 className="mt-2 text-[34px] sm:text-[44px] leading-[1.05] font-semibold tracking-tighter2">Terms & concepts.</h2>
+              </div>
+              <div className="relative">
+                <Icon name="search" className="h-[15px] w-[15px] absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search term..." className="h-9 w-[260px] rounded-full pl-9 pr-3 text-[13px] bg-ink-wash dark:bg-white/[0.06] focus:outline-none focus:bg-white dark:focus:bg-white/[0.10] transition-all" />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
+              {filtered.map((it, i) => (
+                <div key={i} className="py-2">
+                  <div className="text-[15px] font-semibold tracking-tight">{it.term}</div>
+                  <div className="mt-1 text-[13px] text-ink-soft leading-relaxed">{it.def}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Open questions board ---------- */
+      function OpenQuestions({ items }) {
+        return (
+          <section className="py-14 lg:py-20 hairline-t">
+            <div className="max-w-2xl fade-up">
+              <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">Open Questions</div>
+              <h2 className="mt-2 text-[34px] sm:text-[44px] leading-[1.05] font-semibold tracking-tighter2">Still unresolved.</h2>
+              <p className="mt-3 text-[16px] text-ink-soft">ประเด็นที่งานยังไม่ได้ข้อสรุปสุดท้าย — เก็บไว้ติดตามต่อ</p>
+            </div>
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 stagger">
+              {items.map((it, i) => (
+                <div key={i} className="py-3 hairline-t">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-accent font-en">{it.topic}</div>
+                  <div className="mt-2 text-[16px] leading-relaxed">{it.q}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Action items (with localStorage) ---------- */
+      function ActionItems({ sessions, seminarId }) {
+        const all = useMemo(() => {
+          const out = [];
+          sessions.forEach(s => (s.actionItems || []).forEach((a, i) => out.push({ id: `${s.num}-${i}`, session: s.num, sessionTitle: s.title.split(" — ")[0], text: a })));
+          return out;
+        }, [sessions]);
+        const storageKey = `recap_actions_${seminarId}`;
+        const [done, setDone] = useState(() => {
+          try { return new Set(JSON.parse(localStorage.getItem(storageKey) || "[]")); } catch { return new Set(); }
+        });
+        useEffect(() => {
+          localStorage.setItem(storageKey, JSON.stringify([...done]));
+        }, [done, storageKey]);
+        const toggle = (id) => setDone(d => { const n = new Set(d); n.has(id) ? n.delete(id) : n.add(id); return n; });
+        const completed = all.filter(a => done.has(a.id)).length;
+        const pct = all.length ? Math.round((completed / all.length) * 100) : 0;
+        return (
+          <section id="actions" className="py-14 lg:py-20 hairline-t">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">My Action Items</div>
+                <h2 className="mt-2 text-[34px] sm:text-[44px] leading-[1.05] font-semibold tracking-tighter2">Things to do.</h2>
+                <p className="mt-3 text-[14px] text-ink-soft">บันทึกใน browser นี้ · ติ๊กเสร็จแล้วจะจำต่อให้</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="text-right">
+                  <div className="text-[12px] text-ink-soft">{completed} / {all.length}</div>
+                  <div className="text-[28px] font-semibold tracking-tighter2 text-accent font-en">{pct}%</div>
+                </div>
+                <div className="h-12 w-12 relative">
+                  <svg className="absolute inset-0 -rotate-90" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="3" />
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="#EC7211" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${pct * 0.942} 100`} />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-1">
+              {all.map(a => {
+                const isDone = done.has(a.id);
+                return (
+                  <label key={a.id} className="flex items-start gap-3 py-3 hairline cursor-pointer group">
+                    <input type="checkbox" checked={isDone} onChange={() => toggle(a.id)} className="ck mt-1 h-4 w-4 accent-accent shrink-0 rounded" />
+                    <div className={`flex-1 ck ${isDone ? "ck-done" : ""}`}>
+                      <div className="text-[15px] leading-relaxed">{a.text}</div>
+                      <div className="text-[11px] text-ink-soft mt-0.5 font-mono">{a.session} · {a.sessionTitle}</div>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Footer ---------- */
+      function Footer({ seminar }) {
+        return (
+          <footer className="pt-14 pb-12 mt-4 hairline-t">
+            <div className="flex flex-wrap items-start justify-between gap-6 text-[12px] text-ink-soft">
+              <div>
+                <div className="font-medium text-ink dark:text-white text-[13px]">{seminar.title}</div>
+                <div className="mt-1">{seminar.dateLabel} · {seminar.venue}</div>
+                <div className="mt-3 font-en">Sources: notes.md (NotebookLM summary) · 10 session decks · 3 Enterprise Blueprints · aws.amazon.com/events/summits/bangkok</div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                Recordings & blueprints available
+              </div>
+            </div>
+          </footer>
+        );
+      }
+
+      /* ---------- Coming soon empty-state for future seminars ---------- */
+      function ComingSoon({ seminar }) {
+        return (
+          <section className="min-h-[60vh] flex items-center justify-center px-6 py-24">
+            <div className="text-center max-w-md">
+              <div className="mx-auto h-14 w-14 rounded-full bg-ink-wash dark:bg-white/[0.06] grid place-items-center">
+                <Icon name="clock" className="h-6 w-6 text-ink-soft" />
+              </div>
+              <h2 className="mt-5 text-[28px] font-semibold tracking-tighter2">{seminar.title}</h2>
+              <p className="mt-3 text-[15px] text-ink-soft">สรุปยังไม่พร้อม — กลับมาดูใหม่ภายหลัง</p>
+            </div>
+          </section>
+        );
+      }
+
+      /* ---------- Seminar full view ---------- */
+      function SeminarView({ seminar, openCase, setOpenCase }) {
+        return (
+          <>
+            <Hero seminar={seminar} />
+            <div className="max-w-[1240px] mx-auto px-6 sm:px-10 lg:px-14">
+              <Kpis kpis={seminar.kpis} />
+              <Themes themes={seminar.themes} />
+              <ImpactRibbon metrics={seminar.impactMetrics} />
+              <CaseStudies cases={seminar.caseStudies} onOpen={setOpenCase} />
+              <Sessions sessions={seminar.sessions} seminar={seminar} />
+              <Glossary items={seminar.glossary} />
+              <OpenQuestions items={seminar.openQuestionsBoard} />
+              <ActionItems sessions={seminar.sessions} seminarId={seminar.id} />
+              <Footer seminar={seminar} />
+            </div>
+          </>
+        );
+      }
+
+      const mount = () => {
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<App />);
+      };
+      if (window.lucide) mount();
+      else window.addEventListener("load", mount, { once: true });
+    </script>
+  </body>
+</html>
