@@ -23,7 +23,11 @@
             },
             colors: {
               ink:    { DEFAULT:'#1d1d1f', soft:'#86868b', line:'#d2d2d7', wash:'#f5f5f7' },
-              accent: { DEFAULT:'#EC7211', soft:'#FFEAD3', dark:'#C45A06' },
+              accent: {
+                DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+                soft:    'rgb(var(--accent-rgb) / 0.12)',
+                dark:    'rgb(var(--accent-rgb-dark) / <alpha-value>)',
+              },
             },
             letterSpacing: { tighter2:'-0.022em' },
           },
@@ -31,6 +35,14 @@
       };
     </script>
     <style>
+      :root {
+        --accent-rgb:      236 114 17;     /* AWS orange #EC7211 — default */
+        --accent-rgb-dark: 196  90  6;     /* AWS orange dark #C45A06 */
+      }
+      [data-seminar="tnche-asia-2026"] {
+        --accent-rgb:      30 64 175;       /* TNChE blue #1E40AF */
+        --accent-rgb-dark: 22 48 130;       /* TNChE blue dark */
+      }
       html { font-family:'Sarabun','Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
       .font-en { font-family:'Inter','SF Pro Text',system-ui,sans-serif; }
       ::-webkit-scrollbar { width:8px; height:8px; }
@@ -99,9 +111,10 @@
       /* ==========================================================
          DATA — encoded from notes.md (NotebookLM summary)
          ========================================================== */
-      const SEMINARS = [
+      const SEMINARS_RAW = [
         {
           id: "aws-bangkok-2026",
+          date: "2026-05-28",
           title: "AWS Summit Bangkok 2026",
           subtitle: "พิมพ์เขียวสู่องค์กรอัจฉริยะ ด้วย Agentic AI, AI-DLC และ Data Governance",
           dateLabel: "28 พ.ค. 2569",
@@ -805,7 +818,581 @@
             { topic: "Model Diversity", q: "เลือก Differentiated Capability ของแต่ละ provider อย่างเหมาะสม" },
           ],
         },
+        /* ============================== TNChE ASIA 2026 ============================== */
+        {
+          id: "tnche-asia-2026",
+          date: "2026-06-09",
+          title: "TNChE Asia 2026",
+          subtitle: "5th Thailand International Chemical Engineering · INSPIRING Innovations and Digital Solutions for Asia Sustainability",
+          dateLabel: "9–11 มิ.ย. 2569",
+          venue: "Dusit Thani Pattaya Hotel, Chonburi",
+          tagline: "จาก Automation สู่ Autonomy — Hybrid AI สำหรับ Process Industries",
+          heroImage: "images/tnche-asia-2026/09_Other/IMG_8139.jpg",
+          accentColor: "#1E40AF",
+          status: "available",
+          mc: {
+            name: "Assoc. Prof. Dr. Khanin Nueangnoraj",
+            role: "Master of Ceremonies",
+            org: "Sirindhorn International Institute of Technology (SIIT), Thammasat University",
+            url: "https://www.siit.tu.ac.th",
+          },
+          kpis: [
+            { label: "Sessions",       value: "8",      sub: "AI-Driven Intelligent Operations track · Dusit 1" },
+            { label: "Conference",     value: "60+",    sub: "presentations · 290+ organizations" },
+            { label: "Participants",   value: "3,300+", sub: "exhibitors 60+ · 4 communities" },
+            { label: "Top impact",     value: "−40%",   sub: "steam/CO2 reduction — ENEOS × Yokogawa RL" },
+          ],
+          themes: [
+            {
+              key: "hybrid",
+              name: "Hybrid AI Approach",
+              essence: "First-Principles + Data-driven ML — ไม่มีโซลูชันเดียวที่เหมาะกับทุกสถานการณ์",
+              detail: "Lummus Digital, Honeywell, Yokogawa พิสูจน์ว่าโมเดล Hybrid (Layer 1: 1st Principles · Layer 2: AI/ML · Layer 3: APC) ให้ผลลัพธ์แม่นยำกว่า pure data-driven หรือ pure physics — เพราะ Data-driven AI ละเมิดกฎฟิสิกส์ ส่วน 1st Principles ตามไม่ทันปรากฏการณ์จริง (fouling, catalyst aging)",
+              icon: "atom",
+              metric: "+0.5–1%",
+              metricLabel: "Ethylene Yield (Lummus Digital)",
+            },
+            {
+              key: "ia2ia",
+              name: "Automation → Autonomy (IA2IA)",
+              essence: "Decision Support → Augmentation → Automation (Agentic) — มนุษย์ใน/บน/นอก loop",
+              detail: "Yokogawa เน้นว่า AI scaling เร็วกว่า governance — คำถามไม่ใช่ AI จะพลาดไหม แต่องค์กรพร้อมรับ impact ไหม · Honeywell AutonomyX มี stepwise path · Kongsberg (Falkor) ใช้ knowledge graph + physics-based simulation นำสู่ Industrial Intelligence",
+              icon: "git-branch",
+              metric: "−40%",
+              metricLabel: "Steam/CO2 — ENEOS RL AI",
+            },
+            {
+              key: "agentic",
+              name: "Agentic Factory",
+              essence: "Multi-Agent ที่ Sense → Reason → Act → Learn — 89% เห็นว่าจำเป็น เพียง 16% สำเร็จ",
+              detail: "Bluebik ระบุ 4 waves (Assistive → Workflow → Autonomous Agents → Agentic Factory) · QTFT ใช้ Quantum-Inspired Multi-Agent สำหรับ supply chain SCGC · Ingenero มี IngeneroX platform · Imubit ใช้ Closed Loop AI ลด human intervention",
+              icon: "circuit-board",
+              metric: "89% / 16%",
+              metricLabel: "AI Adoption Paradox",
+            },
+          ],
+          impactMetrics: [
+            { value: "−40%",      label: "Steam/CO2 — ENEOS Materials × Yokogawa RL", session: "03" },
+            { value: "+0.5-1%",   label: "Ethylene Yield · Lummus Digital", session: "01" },
+            { value: "−5,000 t/y", label: "CO2 ที่ Ethylene plant ลดได้", session: "01" },
+            { value: "$1.4–1.6M", label: "Financial impact · APAC refinery", session: "02" },
+            { value: "−$2.2M",    label: "Raw material cost · Oleflex AutomatedRCA", session: "02" },
+            { value: "−60%",      label: "RCA workload · Honeywell", session: "02" },
+            { value: "89%/16%",   label: "AI Adoption Paradox — Bluebik", session: "05" },
+            { value: "78%",       label: "Digital Twin projects ติด data integration", session: "06" },
+          ],
+          caseStudies: [
+            {
+              id: "eneos-yokogawa",
+              org: "ENEOS Materials × Yokogawa",
+              session: "03",
+              tag: "Chemicals · Reinforcement Learning",
+              cover: "images/tnche-asia-2026/03_From_Automation_to_Autonomy/IMG_8075.jpg",
+              headline: "Autonomous Control ในกระบวนการเคมีด้วย RL AI · ลด steam และ CO2 40%",
+              problem: "Steam consumption ในกระบวนการ chemical manufacturing สูงและ unpredictable · Operator ต้อง manual tune ตลอดเวลา · Stability ขึ้นกับประสบการณ์",
+              solution: "ใช้ Reinforcement Learning AI ที่ Yokogawa พัฒนา — เรียนรู้ control policy แบบ end-to-end จาก process data · Autonomous control loop ที่รักษา operation ให้ stable ตลอดปี · ส่วนหนึ่งของ Composable Digital Twins + Embedded AI framework",
+              outcomes: [
+                { value: "−40%",      label: "Steam usage" },
+                { value: "−40%",      label: "CO2 emissions" },
+                { value: "Year-round", label: "Stable operation" },
+              ],
+              quote: "AI scaling faster than our ability to control it — the question is not whether AI will fail, but whether our organization is designed to absorb the impact",
+              services: ["Reinforcement Learning","Composable Digital Twins","Embedded AI","Yokogawa CENTUM"],
+              insights: [
+                { img: "images/tnche-asia-2026/03_From_Automation_to_Autonomy/IMG_8070.jpg", caption: "Composable Digital Twins and Embedded AI architecture" },
+                { img: "images/tnche-asia-2026/03_From_Automation_to_Autonomy/IMG_8075.jpg", caption: "ENEOS Materials case · RL Autonomous Control" },
+              ],
+            },
+            {
+              id: "lummus-ethylene",
+              org: "Lummus Digital",
+              session: "01",
+              tag: "Refining · Hybrid AI",
+              cover: "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8030.jpg",
+              headline: "Hybrid AI/ML สำหรับ Ethylene Plants · Yield +0.5-1%, CO2 −5,000 ton/year",
+              problem: "Data-driven AI ละเมิดข้อจำกัดทางฟิสิกส์ (ทำนาย temp ที่เป็นไปไม่ได้) · 1st Principles ตามไม่ทัน fouling/catalyst aging · operators ใช้เวลา 5-7 ชั่วโมงต่อปัญหา",
+              solution: "Hybrid Model 3-layer: 1st Principles (foundation) + AI/ML Augmentation (data-driven learning) + APC Integration · ใช้ mcube platform โดย tcgdigital เป็น enterprise AI · Use cases: LC-MAX Digital Suite และ Ethylene Digital Suite สำหรับ Naphtha Crackers",
+              outcomes: [
+                { value: "+0.5-1%",      label: "Yield (P+E)" },
+                { value: "+3-5%",        label: "Margin uplift" },
+                { value: "−5,000 t/y",   label: "CO2 reduction" },
+              ],
+              quote: "Edge is licensor IP embedded in the model — physics-informed AI bridges the gap between rigorous models and data-driven learning",
+              services: ["mcube (tcgdigital)","LC-MAX Digital Suite","Ethylene Digital Suite","Lummus Technology Licensor IP"],
+              insights: [
+                { img: "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8030.jpg", caption: "Hybrid Model — APC + ML + 1st Principles layers" },
+                { img: "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8042.jpg", caption: "LC-MAX / Ethylene Digital Suite — use case results" },
+              ],
+            },
+            {
+              id: "honeywell-chevron",
+              org: "Honeywell × Chevron",
+              session: "02",
+              tag: "Refining · AI Alarms",
+              cover: "images/tnche-asia-2026/02_Engineering_Outcome-Based_Digital_Transfomation/IMG_8050.jpg",
+              headline: "AI Alarms Assistant · เพิ่มประสิทธิภาพ alarm management · ลด human-error downtime",
+              problem: "Chevron operators เผชิญ alarm flood · false positives บั่นทอนความสนใจกับ alarm จริง · downtime จาก human error สูง",
+              solution: "Honeywell AutonomyX consulting + Honeywell Forge Performance+ — Generative AI ช่วย operators รับมือ alarms · AI Assistant ช่วยสรุปข้อมูล KPI/anomaly · Predictive Analytics สำหรับ process deviations · Domain-specific outcome-oriented software · ครอบคลุม Process · People · Digital Reliability · Energy Advisory",
+              outcomes: [
+                { value: "$1.4-1.6M",  label: "Financial impact (APAC refinery 2023)" },
+                { value: "−$2.2M",     label: "Raw material cost · Oleflex" },
+                { value: "−60%",       label: "RCA workload" },
+              ],
+              quote: "How do I spend less time gathering data and more time optimizing?",
+              services: ["Honeywell AutonomyX","Forge Performance+","Honeywell Forge APC","Experion Cognition"],
+              insights: [
+                { img: "images/tnche-asia-2026/02_Engineering_Outcome-Based_Digital_Transfomation/IMG_8050.jpg", caption: "Honeywell Performance+ — Solution / Capabilities / Expected Benefits" },
+                { img: "images/tnche-asia-2026/02_Engineering_Outcome-Based_Digital_Transfomation/IMG_8055.jpg", caption: "Chevron AI Alarms Assistant case study" },
+              ],
+            },
+            {
+              id: "qtft-scgc",
+              org: "QTFT × SCGC",
+              session: "04",
+              tag: "Petrochem · Quantum-Inspired",
+              cover: "images/tnche-asia-2026/04_Navigating_Global_Uncertainties/IMG_8088.jpg",
+              headline: "Multi-Agent Quantum-Inspired Supply Chain · Whole Chain Intelligence",
+              problem: "SCGC ต้อง orchestrate end-to-end petrochemical supply chain · Business Units ใช้ context ต่างกัน · LLM hallucinations เป็นความเสี่ยง · global uncertainties (geopolitics, demand swings) เพิ่มความซับซ้อน",
+              solution: "Multi-Agent System ใช้ Quantum-Inspired algorithms (จาก Quantum Technology Foundation Thailand) · Ontology บน Palantir เป็น semantic layer · Various optimizer algorithms ต่อ unit · LLM ใช้ในขั้นสุดท้ายเท่านั้น (แปลผลลัพธ์เป็น natural language) — ลด hallucination ผ่าน ontology",
+              outcomes: [
+                { value: "End-to-end",     label: "Supply chain orchestration" },
+                { value: "Palantir",       label: "Ontology layer" },
+                { value: "Resilience",     label: "Quantum-inspired planning" },
+              ],
+              quote: "Tell me who your friends are I will tell who you are · ontology gives meaning to data",
+              services: ["Quantum-Inspired Algorithms","Palantir Ontology","Multi-Agent System","LLM (translation layer)"],
+              insights: [
+                { img: "images/tnche-asia-2026/04_Navigating_Global_Uncertainties/IMG_8088.jpg", caption: "Multi-Agent System for petrochemical supply chain" },
+                { img: "images/tnche-asia-2026/04_Navigating_Global_Uncertainties/IMG_8093.jpg", caption: "Whole Chain Intelligence · Ontology layer · Palantir" },
+              ],
+            },
+            {
+              id: "bluebik-agentic",
+              org: "Bluebik · Agentic Factory",
+              session: "05",
+              tag: "Manufacturing · Agentic AI",
+              cover: "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8105.jpg",
+              headline: "4 Waves สู่ Agentic Factory · 5 Strategies for Manufacturing Success",
+              problem: "78% ของ manufacturers deploy Gen AI แต่ 80% struggle to capture measurable financial impact · Thai manufacturing เผชิญ shrinking workforce + aging society · BoI incentives มี window จำกัด",
+              solution: "Bluebik framework 4 waves: Assistive AI (chatbots) → Workflow AI (steps) → Autonomous Agents (sense/decide/act) → Agentic Factory (multi-agent self-optimize) · 5 strategies: Bounded high-value use cases · Data&OT-IT foundation · Trust & safety governance · C-suite sponsorship · Reskill workforce · Reference cases: BMW Spartanburg (humanoid robots), Siemens Amberg 2030, GE Aerospace predictive maintenance",
+              outcomes: [
+                { value: "4 Waves",        label: "Assistive → Agentic Factory" },
+                { value: "78% / 80%",      label: "Adoption vs. financial capture" },
+                { value: "5 Strategies",   label: "For Thai manufacturing" },
+              ],
+              quote: "AI is not luxury. It's a solution for aging society",
+              services: ["Bluebik Consulting","Agentic AI Framework","Multi-Agent Architecture","Thai Manufacturing Focus"],
+              insights: [
+                { img: "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8103.jpg", caption: "AI Adoption Paradox — 89% see necessary, 16% achieve goals" },
+                { img: "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8105.jpg", caption: "Case Study · Siemens AI-Controlled Factory Amberg 2030" },
+              ],
+            },
+            {
+              id: "imubit-closed-loop",
+              org: "Imubit · Closed Loop AI",
+              session: "07",
+              tag: "Refining · Autonomous Control",
+              cover: "images/tnche-asia-2026/07_Imubit_AI_Optimization/Screenshot 2569-06-10 at 12.08.22.jpg",
+              headline: "Closed Loop AI Optimization · ARC-recognised AIO · 90+ deployments",
+              problem: "Traditional APC requires constant tuning · Refining margins shrinking · Operators can't optimize live process units in real-time · Static models drift",
+              solution: "Imubit Optimizing Brain — Foundation Process Model trained on plant data · Closed-loop AI ที่ autonomous adjust live process units · ARC Industry Advisory Group recognises เป็น Closed Loop AI Optimization (AIO) category leader · 7 of top 10 US refiners deployed · เน้น expansion เข้า Asian refineries",
+              outcomes: [
+                { value: "90+",         label: "Closed-loop deployments" },
+                { value: "7 / 10",      label: "Top US refiners" },
+                { value: "Foundation",  label: "Process Model" },
+              ],
+              quote: "Closed Loop AI Optimization — beyond predictive, fully autonomous in production",
+              services: ["Optimizing Brain","Foundation Process Model","Reinforcement Learning","Industrial AI Platform"],
+              insights: [
+                { img: "images/tnche-asia-2026/07_Imubit_AI_Optimization/Screenshot 2569-06-10 at 12.07.51.jpg", caption: "Imubit Closed Loop AI Optimization — architecture" },
+                { img: "images/tnche-asia-2026/07_Imubit_AI_Optimization/Screenshot 2569-06-10 at 12.09.43.jpg", caption: "Foundation Process Model · refinery deployments" },
+              ],
+            },
+          ],
+          sessions: [
+            {
+              num: "01",
+              title: "From Molecules to Metrics: Physics-Informed AI/ML — Hybrid Models for Operational Excellence",
+              track: "AI-Driven Operations",
+              speaker: "Shailesh Bansal · Lummus Digital",
+              references: [
+                { name: "Shailesh Bansal", role: "Business Development Manager", org: "Lummus Digital", url: "https://www.linkedin.com/in/shailesh--bansal" },
+                { name: "Lummus Digital", org: "Process Technology Licensor (Digital Division)", url: "https://www.lummustechnology.com/process-technologies/digital" },
+                { name: "mcube by tcgdigital", org: "Enterprise AI Platform powering Lummus Digital", url: "https://www.tcgdigital.com" },
+              ],
+              cover: "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8030.jpg",
+              execSummary: "ภาคอุตสาหกรรม Refining/Petrochemical เผชิญ 'Operator's Dilemma' — 1st Principles Models พลาดปรากฏการณ์โลกจริง (fouling, catalyst degradation) ส่วน Data-Driven AI ละเมิดข้อจำกัดทางฟิสิกส์ Lummus Digital เสนอ Hybrid Model 3 ชั้น (1st Principles + AI/ML Augmentation + APC Integration) เพื่อให้ผลลัพธ์แม่นยำและใช้งานได้จริง · ผลลัพธ์ของ LC-MAX และ Ethylene Digital Suite พิสูจน์ Yield เพิ่ม 0.5-1%, Margin เพิ่ม 3-5%, CO2 ลด 5,000 ตัน/ปี",
+              keyTakeaways: [
+                { h: "The Operator's Dilemma", b: "1st Principles ตามไม่ทันความเป็นจริง vs Data-Driven AI ละเมิดฟิสิกส์ — ทั้งคู่มีข้อจำกัด" },
+                { h: "Hybrid Model 3-Layer", b: "Layer 1: 1st Principles (foundation) · Layer 2: AI/ML Augmentation · Layer 3: APC Integration" },
+                { h: "3 Hybrid Architecture Types", b: "AI-Dominant (complex reactions) · Simulated AI (full value chain) · 1st Principles Dominant (brownfield retrofits)" },
+                { h: "Licensor IP Embedded", b: "Edge ของ Lummus คือ technology IP ที่ฝังในโมเดล — เป็นทั้ง Process Licensor และ Digital Provider" },
+                { h: "mcube Platform", b: "Enterprise AI Platform โดย tcgdigital ที่เป็นแกนกลางของ Lummus Digital" },
+              ],
+              definitions: [
+                { term: "Hybrid Model", def: "ผสาน 1st Principles (physical/chemical equations) + Data-Driven AI/ML — ป้องกัน hallucination แต่ยืดหยุ่นกับโลกจริง" },
+                { term: "LC-MAX Digital Suite", def: "โซลูชันสำหรับ complex refining units — Yield, Catalyst Performance, Inventory Management" },
+                { term: "Ethylene Digital Suite", def: "สำหรับ Naphtha Cracker — optimize yields, extend run length" },
+                { term: "mcube", def: "Enterprise AI Platform โดย tcgdigital — ingest, contextualize, analyze ข้อมูลโรงงานที่ซับซ้อน" },
+              ],
+              openQuestions: [
+                "Hybrid Architecture แบบไหนเหมาะที่สุดสำหรับโรงงานเก่า vs โรงงานใหม่",
+                "Brownfield deployment ที่ data quality ต่ำ — มีเกณฑ์ minimum ที่ AI/ML ทำงานได้",
+                "การจัดการ catalyst aging ที่ทำให้ optimal point เปลี่ยนตามเวลา",
+              ],
+              actionItems: [
+                "ประเมิน unit operations ในโรงงานปัจจุบัน — แต่ละ unit เหมาะกับ hybrid type ไหน",
+                "เริ่ม pilot บน complex reaction unit ที่มี data สะสมเพียงพอ",
+                "ติดต่อ Lummus Digital เพื่อ Digital Maturity Diagnostic ก่อนขยาย deployment",
+              ],
+              images: [
+                "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8029.jpg",
+                "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8030.jpg",
+                "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8036.jpg",
+                "images/tnche-asia-2026/01_From_Molecules_to_Metrics/IMG_8042.jpg",
+              ],
+            },
+            {
+              num: "02",
+              title: "Engineering Outcome-Based Digital Transformation with Honeywell AutonomyX",
+              track: "AI-Driven Operations",
+              speaker: "Hans Tan · Honeywell APAC",
+              references: [
+                { name: "Hans Tan", role: "APAC Business Consulting Leader (HCI)", org: "Honeywell International", url: "https://process.honeywell.com" },
+                { name: "Honeywell AutonomyX", org: "Autonomous operations consulting & execution practice", url: "https://process.honeywell.com/us/en/solutions/autonomyx" },
+                { name: "Honeywell Forge Performance+", org: "Industrial analytics & insights solution", url: "https://process.honeywell.com/us/en/site-search?searchTerm=forge+performance" },
+              ],
+              cover: "images/tnche-asia-2026/02_Engineering_Outcome-Based_Digital_Transfomation/IMG_8050.jpg",
+              execSummary: "Honeywell AutonomyX เสนอ 'stepwise path' สู่ AI-driven operations — ไม่มี shortcut · เน้น outcome-based และ domain-specific software · ครอบคลุม OT Cybersecurity, AI Autonomous (Process, People, Digital Reliability, Energy Advisory) · กรณี Chevron AI Alarms Assistant พิสูจน์ Generative AI ช่วย operators ในการ summarize, troubleshoot, recommend actions · ผลลัพธ์ APAC refinery: $1.4-1.6M financial impact ในปี 2023",
+              keyTakeaways: [
+                { h: "No Shortcuts to Smart", b: "Stepwise path สู่ AI-driven operation ผ่าน Digital Maturity Diagnostic" },
+                { h: "Operator's Pain", b: "'How do I spend less time gathering data and more time optimizing?' — 5-7 ชั่วโมงต่อปัญหา = สูญเสียโอกาส" },
+                { h: "Chevron AI Alarms Assistant", b: "Generative AI ช่วย summarize info, recommend actions · ลด alarm fatigue และ human-error downtime" },
+                { h: "Forge Performance+ Capabilities", b: "Near real-time Performance Mgmt · Guided Diagnostics + Root Cause · Intelligent Search · AI Assistant · Predictive Analytics" },
+                { h: "Built in Partnership with Microsoft", b: "Honeywell Forge Performance+ leverages Microsoft AI infrastructure" },
+              ],
+              definitions: [
+                { term: "Honeywell AutonomyX", def: "Consulting practice ของ Honeywell สำหรับ enterprise-wide autonomous operations · AI, Cybersecurity, Energy, Reliability" },
+                { term: "Honeywell Forge Performance+", def: "Analytics & insights solution พร้อม AI Assistant, RCA, Predictive Analytics" },
+                { term: "Domain-Specific Outcome-Oriented Software", def: "ซอฟต์แวร์ที่ออกแบบเฉพาะ workflow ของ chemical/refining ไม่ใช่ generic" },
+                { term: "Digital Reliability", def: "ความน่าเชื่อถือของระบบ digital ในโรงงาน — uptime, security, accuracy" },
+              ],
+              openQuestions: [
+                "Predictive Analytics for Process Deviations — ยังอยู่ในระหว่างพัฒนา (in development)",
+                "ความสมดุลระหว่าง human expertise และ AI Assistant — ใครรับผิดชอบเมื่อ AI แนะนำผิด",
+                "การ scale AutonomyX consulting ในตลาด APAC ที่มี local context หลากหลาย",
+              ],
+              actionItems: [
+                "เริ่ม Digital Maturity Diagnostic ก่อนเลือก use case",
+                "Pilot Forge Performance+ บน 1-2 units ที่มี alarm/data history ครบ",
+                "วาง Domain IP ขององค์กรลงในโมเดล — ไม่พึ่ง AI generic อย่างเดียว",
+              ],
+              images: [
+                "images/tnche-asia-2026/02_Engineering_Outcome-Based_Digital_Transfomation/IMG_8043.jpg",
+                "images/tnche-asia-2026/02_Engineering_Outcome-Based_Digital_Transfomation/IMG_8050.jpg",
+                "images/tnche-asia-2026/02_Engineering_Outcome-Based_Digital_Transfomation/IMG_8055.jpg",
+              ],
+            },
+            {
+              num: "03",
+              title: "From Automation to Autonomy (IA2IA): AI-Driven Process Control & Asset Management",
+              track: "AI-Driven Operations",
+              speaker: "Kah-Ming Chai · Yokogawa Electric",
+              references: [
+                { name: "Kah-Ming Chai", role: "Executive Consultant", org: "Yokogawa Electric Corporation", url: "https://www.yokogawa.com" },
+                { name: "Yokogawa IA2IA", org: "Industrial Automation to Industrial Autonomy vision", url: "https://www.yokogawa.com/solutions/featured-topics/industrial-autonomy/" },
+                { name: "ENEOS Materials", org: "Reference customer — RL Autonomous Control", url: "https://www.eneos.co.jp" },
+              ],
+              cover: "images/tnche-asia-2026/03_From_Automation_to_Autonomy/IMG_8070.jpg",
+              execSummary: "Yokogawa เตือนว่า 'AI scaling faster than our ability to control it' · IA2IA วิวัฒนาการจาก Industrial Automation สู่ Industrial Autonomy ผ่าน 3 ระดับการตัดสินใจ (Human in/on/out of loop) · AI-First Manufacturing ใช้ Composable Digital Twins + Embedded AI · พิสูจน์ด้วย ENEOS Materials ที่ใช้ Reinforcement Learning ลด steam/CO2 40% และรักษา stable operation ตลอดปี · กรอบ Implementing Industrial AI: Define strategy → Composable stack → Responsible AI → Modular start, scale to Autonomy",
+              keyTakeaways: [
+                { h: "AI is scaling faster than control", b: "คำถามไม่ใช่ AI จะพลาดไหม แต่องค์กรพร้อมรับ impact ไหม" },
+                { h: "Decision Making Levels", b: "Human in the loop → Human on the loop → Human out of loop" },
+                { h: "Right AI for Right Job", b: "Casual AI · RL · Predictive AI · Symbolic AI · Gen AI · 1st-Principle — เลือกตาม use case" },
+                { h: "Composable Digital Twins + Embedded AI", b: "Use cases: Risk Mgmt · Energy Eff · Capacity Opt · Inventory · Asset Reliability · Anomaly Detection" },
+                { h: "ENEOS RL Autonomous Control", b: "Reinforcement Learning AI ลด steam/CO2 40% · stable operation ตลอดปี — Future of Autonomous = Agentic AI" },
+              ],
+              definitions: [
+                { term: "IA2IA", def: "Industrial Automation to Industrial Autonomy — Yokogawa's framework for the evolution of plant control" },
+                { term: "AI-First Manufacturing", b: "AI coordinates end-to-end · agents perform tasks at scale within human-set guardrails", def: "AI ทำงานเป็นแกนกลาง · agents ทำงานในขอบเขตที่มนุษย์กำหนด" },
+                { term: "Composable Digital Twins", def: "Modular twin components ที่ประกอบกันใหม่ได้ตาม use case" },
+                { term: "Embedded AI", def: "AI ที่ฝังในระบบ control โดยตรง — ไม่แยกเป็น layer ภายนอก" },
+              ],
+              openQuestions: [
+                "Guardrails สำหรับ Agentic AI ใน safety-critical operations — ใครเป็นผู้กำหนด",
+                "Transition จาก Human-in-the-loop → Human-out-of-the-loop ในระยะเวลาเท่าไร",
+                "Standardization ของ Composable Twin components ระหว่าง vendors",
+              ],
+              actionItems: [
+                "Define AI strategy ระดับองค์กรก่อนทำ pilot",
+                "Start Modular — เริ่มจาก use case เล็กก่อน scale to autonomy",
+                "Prioritize Responsible AI — เพราะภาค chemical/refining = safety-critical",
+              ],
+              images: [
+                "images/tnche-asia-2026/03_From_Automation_to_Autonomy/IMG_8060.jpg",
+                "images/tnche-asia-2026/03_From_Automation_to_Autonomy/IMG_8070.jpg",
+                "images/tnche-asia-2026/03_From_Automation_to_Autonomy/IMG_8075.jpg",
+              ],
+            },
+            {
+              num: "04",
+              title: "Navigating Global Uncertainties · Quantifying Supply Chain Resilience using Quantum-Inspired Techniques",
+              track: "AI-Driven Operations",
+              speaker: "Dr. Jirawat Tangpanitanon · QTFT",
+              references: [
+                { name: "Dr. Jirawat Tangpanitanon", role: "CEO & Co-founder", org: "Quantum Technology Foundation (Thailand)", url: "https://www.qtft.org" },
+                { name: "Quantum Technology Foundation Thailand", org: "QTFT — non-profit advancing quantum tech in Thailand", url: "https://www.qtft.org" },
+                { name: "SCGC", org: "Reference customer — petrochemical supply chain orchestration", url: "https://www.scgchemicals.com" },
+                { name: "Palantir Foundry", org: "Ontology platform underlying the solution", url: "https://www.palantir.com/platforms/foundry/" },
+              ],
+              cover: "images/tnche-asia-2026/04_Navigating_Global_Uncertainties/IMG_8088.jpg",
+              execSummary: "Multi-Agent System ใช้ Quantum-Inspired algorithms สำหรับ end-to-end petrochemical supply chain orchestration · SCGC ต้องการ orchestrate ห่วงโซ่ทั้งหมด แต่ business units มี context ต่างกัน — แก้ด้วย Ontology บน Palantir Foundry เป็น semantic layer · Various optimizer algorithms ต่อ unit · LLM ใช้ในขั้นสุดท้ายเพื่อ translate ผลลัพธ์เป็นภาษาธรรมชาติ — ลด hallucination ผ่านการมี ontology เป็น ground truth",
+              keyTakeaways: [
+                { h: "Whole Chain Intelligence", b: "From Digital Transformation → Whole Chain Intelligence (Olefins to Polyolefins)" },
+                { h: "Context Matters", b: "'What do you mean when you mean something? If you don't know so that mean nothing' — different BU's = different ontology" },
+                { h: "Quantum-Inspired Multi-Agent", b: "ใช้ quantum-inspired algorithms ใน classical hardware เพื่อ optimize complex multi-objective problems" },
+                { h: "Ontology Reduces Hallucinations", b: "'You can not remove but we can reduce' — ontology บน Palantir เป็น semantic ground truth" },
+                { h: "LLM as Last-Mile", b: "LLM ใช้แค่ translate ผลลัพธ์เป็น natural language — ไม่ใช่ใช้ตัดสินใจหลัก" },
+              ],
+              definitions: [
+                { term: "Quantum-Inspired Technology", def: "Algorithms ที่ inspired by quantum computing แต่รันบน classical hardware — แก้ optimization problems ที่ซับซ้อน" },
+                { term: "Whole Chain Integration (WCI)", def: "การรวม upstream-to-downstream supply chain (เช่น Olefins + Polyolefins) เข้าด้วยกัน" },
+                { term: "Ontology", def: "โครงสร้างความรู้ที่กำหนดความหมายของ entities และ relationships — semantic ground truth ของระบบ AI" },
+                { term: "Multi-Agent System", def: "หลาย AI agents ทำงานร่วมกัน แต่ละ agent มีบทบาทเฉพาะ — coordinator/optimizer/translator" },
+              ],
+              openQuestions: [
+                "Quantum-Inspired vs. true Quantum Computing — เมื่อไหร่ต้องอัปเกรด",
+                "Scaling ontology ในองค์กรขนาดใหญ่ที่มีหลาย BU — ใครเป็นเจ้าของ ontology",
+                "ความเชื่อมั่นของ stakeholders ใน multi-agent decisions ที่ซับซ้อนเกินกว่าจะอธิบายเป็นขั้นตอน",
+              ],
+              actionItems: [
+                "Map ontology ขององค์กรก่อนเริ่ม AI/multi-agent project",
+                "ใช้ LLM เป็น last-mile translator เท่านั้น — อย่าให้ LLM ตัดสินใจหลัก",
+                "ทดลอง Quantum-Inspired สำหรับ optimization problem ที่ classical algorithms ใช้เวลานาน",
+              ],
+              images: [
+                "images/tnche-asia-2026/04_Navigating_Global_Uncertainties/IMG_8081.jpg",
+                "images/tnche-asia-2026/04_Navigating_Global_Uncertainties/IMG_8088.jpg",
+                "images/tnche-asia-2026/04_Navigating_Global_Uncertainties/IMG_8093.jpg",
+              ],
+            },
+            {
+              num: "05",
+              title: "From AI Adoption to Agentic Factory · 4 Waves and 5 Strategies for Manufacturing Success",
+              track: "AI-Driven Operations",
+              speaker: "Phiphat Prapapanpong · Bluebik",
+              references: [
+                { name: "Phiphat Prapapanpong", role: "Big Data & Advanced Analytics Director", org: "Bluebik Group", url: "https://www.bluebik.com" },
+                { name: "Bluebik Group", org: "Thai management consulting · AI/Data/Digital transformation", url: "https://www.bluebik.com" },
+              ],
+              cover: "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8105.jpg",
+              execSummary: "Bluebik วิเคราะห์ paradox: 78% deploy GenAI แต่ 80% struggle to capture measurable financial impact · นำเสนอ 4 waves of AI in the factory (Assistive → Workflow → Autonomous Agents → Agentic Factory) และ 5 strategies for Thai manufacturing · กรณีศึกษา: BMW Spartanburg (humanoid robots), Siemens Amberg 2030 (AI-controlled factory €1B+ investment), GE Aerospace predictive maintenance · เน้น 'AI is not luxury · It's a solution for aging society' สำหรับ Thai context",
+              keyTakeaways: [
+                { h: "4 Waves of AI in the Factory", b: "1) Assistive AI (chatbots) → 2) Workflow AI (steps) → 3) Autonomous Agents (sense/decide/act) → 4) Agentic Factory (multi-agent self-optimize)" },
+                { h: "Agentic Characteristics", b: "Sense (real-time data) · Reason (weight options vs goals) · Act (execute) · Learn" },
+                { h: "Case Studies Reference", b: "BMW humanoid robotics @ Spartanburg · Siemens AI-controlled factory Amberg (2030 target) · GE Aerospace predictive maintenance" },
+                { h: "5 Risks of Agentic AI", b: "Safety/physical risk · Wrong/unsafe decisions · Data/OT security · Black-box accountability · Workforce resistance" },
+                { h: "5 Strategies for Thai Manufacturing", b: "1) Bounded high-value use cases · 2) Data/OT-IT foundation · 3) Trust & safety governance · 4) C-suite sponsorship · 5) Reskill workforce" },
+              ],
+              definitions: [
+                { term: "Agentic Factory", def: "โรงงานที่ขับเคลื่อนด้วย Multi-Agent ที่ self-optimize · sense/reason/act/learn อิสระภายใต้ guardrails" },
+                { term: "AI Adoption Paradox", def: "89% executives เห็นว่า AI จำเป็น แต่เพียง 16% บรรลุเป้าหมาย — gap ใหญ่ระหว่าง belief และ outcome" },
+                { term: "Workflow AI", def: "AI ที่ทำงานเป็น steps ที่กำหนดไว้ — ระหว่าง chatbot และ autonomous agent" },
+                { term: "Agentic vs Autonomous", def: "Autonomous = ทำงานเองแบบ rule-based · Agentic = sense/reason/act/learn แบบ adaptive" },
+              ],
+              openQuestions: [
+                "ลำดับ wave ขององค์กร — เริ่มจาก Wave 1 หรือ leapfrog ไป Wave 3 ได้",
+                "Black-box accountability — ใครรับผิดชอบเมื่อ Agentic AI ตัดสินใจผิด",
+                "Workforce reskilling speed vs AI deployment speed — Thai manufacturing พร้อมแค่ไหน",
+              ],
+              actionItems: [
+                "Map current factory ของคุณว่าอยู่ wave ไหน — เริ่มจาก bounded use case",
+                "วาง Data/OT-IT foundation ก่อน Agentic deployment",
+                "Get C-suite sponsorship + Reskilling program — ไม่มีก็ไม่ scale",
+              ],
+              images: [
+                "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8099.jpg",
+                "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8103.jpg",
+                "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8105.jpg",
+                "images/tnche-asia-2026/05_From_AI_Adoption_to_Agentic_Factory/IMG_8108.jpg",
+              ],
+            },
+            {
+              num: "06",
+              title: "Industrial Intelligence · Agentic AI and Physics-Based Simulation for End-to-End Optimisation",
+              track: "AI-Driven Operations",
+              speaker: "Oystein Hole · Kongsberg Digital (Falkor)",
+              references: [
+                { name: "Oystein Hole", role: "Chief Product Officer", org: "Kongsberg Digital (Falkor)", url: "https://www.kongsbergdigital.com" },
+                { name: "Falkor (a KONGSBERG company)", org: "Industrial intelligence platform · agentic + physics-based simulation", url: "https://falkor.com" },
+                { name: "Kognitwin", org: "Industrial Work Surface / digital twin platform", url: "https://www.kongsbergdigital.com/kognitwin" },
+              ],
+              cover: "images/tnche-asia-2026/06_Industrial_Intelligence/Screenshot 2569-06-12 at 09.08.39.jpg",
+              execSummary: "Kongsberg Digital (rebrand เป็น Falkor มี.ค. 2026) นำเสนอ roadmap to Industrial Intelligence ผ่าน 3 ชั้นความฉลาด: Data Intelligence (sources → contextualization → knowledge graph) · Spatial Intelligence (digital twin) · Physical Intelligence (Agentic AI + Hybrid Simulation) · ใช้ Physics-based hybrid simulation + agentic framework เพื่อ generation, training, scenario orchestration, evaluation, control — ผลลัพธ์: high-precision simulation data, prescriptive asset operations, transparency · Partners กับ Google Cloud + NVIDIA Omniverse",
+              keyTakeaways: [
+                { h: "3 Layers of Industrial Intelligence", b: "Data Intelligence · Spatial Intelligence · Physical Intelligence — สามชั้นที่ประกอบกัน" },
+                { h: "Industrial Knowledge Graph", b: "Data sources → Contextualization → Knowledge graph — เป็น semantic foundation ของ Industrial AI" },
+                { h: "Hybrid Simulation + Physical Intelligence", b: "Agentic AI orchestrate scenarios · Hybrid simulation = First-Principles + Data-driven · Output: prescriptive operations" },
+                { h: "Tools for Decision Support", b: "AI ช่วย human decision-making — ไม่ใช่แทนที่ในกระบวนการ critical" },
+                { h: "Process Intelligence Framework", b: "Process · People · Technology · Simulation — 4 องค์ประกอบที่ต้องสมดุล" },
+              ],
+              definitions: [
+                { term: "Industrial Intelligence", def: "การรวม Data + Spatial + Physical intelligence เพื่อ end-to-end optimization ของ process plants" },
+                { term: "Industrial Knowledge Graph", def: "Graph database ที่เก็บ entities (equipment, processes, materials) และ relationships ระหว่างกัน" },
+                { term: "Hybrid Simulation", def: "Simulation + Model training + Reliability — ผสาน physics และ data-driven" },
+                { term: "Kognitwin", def: "Kongsberg's Industrial Work Surface — digital twin platform ที่รวม data ทั้งโรงงาน" },
+                { term: "Falkor", def: "Brand ใหม่ของ Kongsberg Digital (March 2026) — focused on industrial intelligence + agentic AI" },
+              ],
+              openQuestions: [
+                "การ scale industrial knowledge graph ในโรงงานเก่าที่ data fragmented",
+                "ค่าใช้จ่ายและ effort ในการสร้าง hybrid simulation ต่อ asset",
+                "Standardization ของ data schemas ระหว่าง vendors (Kongsberg, Yokogawa, Honeywell)",
+              ],
+              actionItems: [
+                "Audit data sources ในโรงงานปัจจุบัน — ใช้เป็น foundation ของ knowledge graph",
+                "เริ่ม pilot Kognitwin บน asset เดียวก่อน scale",
+                "ติดตาม Falkor rebrand + partnership กับ Google Cloud + NVIDIA Omniverse",
+              ],
+              images: [
+                "images/tnche-asia-2026/06_Industrial_Intelligence/Screenshot 2569-06-12 at 09.01.29.jpg",
+                "images/tnche-asia-2026/06_Industrial_Intelligence/Screenshot 2569-06-12 at 09.08.39.jpg",
+                "images/tnche-asia-2026/06_Industrial_Intelligence/Screenshot 2569-06-12 at 09.10.52.jpg",
+              ],
+            },
+            {
+              num: "07",
+              title: "Imubit's AI Optimization in Closed Loop Control for Plant Operation",
+              track: "AI-Driven Operations",
+              speaker: "Edison Tan · Imubit",
+              references: [
+                { name: "Edison Tan", role: "Consultant", org: "Imubit", url: "https://imubit.com" },
+                { name: "Imubit", org: "Industrial AI · Closed Loop AI Optimization", url: "https://imubit.com" },
+                { name: "Optimizing Brain", org: "Imubit's Industrial AI Platform · Foundation Process Model", url: "https://imubit.com/optimizing-brain" },
+                { name: "ARC Advisory Group", org: "Recognised Imubit as Closed Loop AIO category leader", url: "https://www.arcweb.com" },
+              ],
+              cover: "images/tnche-asia-2026/07_Imubit_AI_Optimization/Screenshot 2569-06-10 at 12.08.22.jpg",
+              execSummary: "Imubit นำเสนอ Closed Loop AI Optimization (AIO) — เทคโนโลยีที่ ARC Industry Advisory Group recognise เป็น category leader · ใช้ Reinforcement Learning + Foundation Process Model autonomously adjust live process units · 7 of top 10 US refiners deployed · 90+ closed-loop deployments ทั่วโลก · ผลลัพธ์: ลด human intervention, real-time optimization, continuous learning จาก plant data — ความแตกต่างจาก traditional APC คือ closed loop (ไม่ใช่แค่ recommendation)",
+              keyTakeaways: [
+                { h: "Closed Loop AI Optimization (AIO)", b: "AI ปรับ live process units autonomously — ไม่ใช่แค่แนะนำเหมือน APC traditional" },
+                { h: "Foundation Process Model", b: "Train จาก plant data — แทน physical models ที่ตามไม่ทันความเป็นจริง" },
+                { h: "Track Record", b: "90+ deployments · 7 of top 10 US refiners · Preem (Sweden) · expanding to Asia" },
+                { h: "ARC Recognition", b: "First ARC-recognised Closed Loop AIO solution — category leader" },
+                { h: "Reinforcement Learning Core", b: "RL agent เรียนรู้ control policy จาก process feedback — adapt ตาม catalyst aging, fouling, อื่นๆ" },
+              ],
+              definitions: [
+                { term: "Closed Loop AI Optimization (AIO)", def: "AI ที่ปรับค่า process variables โดยตรง (closed loop) ไม่ใช่แค่แนะนำให้ operator (open loop)" },
+                { term: "Foundation Process Model", def: "Imubit's deep learning model ที่ train จากประวัติ plant data — ทดแทน physical equations" },
+                { term: "Optimizing Brain", def: "Imubit's Industrial AI Platform — ครอบคลุม training, deployment, monitoring" },
+                { term: "ARC AIO Category", def: "Closed Loop AI Optimization category ที่ ARC Advisory Group เป็นคนตั้ง — recognition ตลาดใหม่" },
+              ],
+              openQuestions: [
+                "Trust building สำหรับ closed-loop AI ใน safety-critical refineries — ใครรับผิดชอบเมื่อพลาด",
+                "Foundation Process Model accuracy เมื่อ feedstock เปลี่ยน drastically",
+                "Total cost of ownership vs Traditional APC — ที่ scale ใหญ่ของ Asian refineries",
+              ],
+              actionItems: [
+                "เริ่ม pilot บน unit ที่มี data history สมบูรณ์และ economic impact ชัด",
+                "ทำ side-by-side comparison: Imubit AIO vs incumbent APC",
+                "ติดต่อ Imubit สำหรับ APAC case studies (Preem-equivalent ในเอเชีย)",
+              ],
+              images: [
+                "images/tnche-asia-2026/07_Imubit_AI_Optimization/Screenshot 2569-06-10 at 12.07.51.jpg",
+                "images/tnche-asia-2026/07_Imubit_AI_Optimization/Screenshot 2569-06-10 at 12.08.22.jpg",
+                "images/tnche-asia-2026/07_Imubit_AI_Optimization/Screenshot 2569-06-10 at 12.09.43.jpg",
+              ],
+            },
+            {
+              num: "08",
+              title: "From Digitalization to Autonomous Operations · Accelerating AI Transformation with IngeneroX",
+              track: "AI-Driven Operations",
+              speaker: "Mayuresh Mokal · Ingenero",
+              references: [
+                { name: "Mayuresh Mokal", role: "Digital Solutions Client Engagement — APAC", org: "Ingenero", url: "https://ingenero.com" },
+                { name: "Ingenero", org: "Process engineering + Industrial AI · O&G, Refining, Petrochemicals, Power", url: "https://ingenero.com" },
+                { name: "IngeneroX", org: "Ingenero's Industrial AI / Process Data-Ops platform", url: "https://ingenero.com/ingenerox/" },
+              ],
+              cover: "images/tnche-asia-2026/08_Ingenero/Screenshot 2569-06-12 at 09.01.29.jpg",
+              execSummary: "Ingenero นำเสนอ IngeneroX — Industrial AI platform + AI Agents ที่ช่วยเร่งการเปลี่ยนผ่านจาก digitalization สู่ autonomous operations · เน้น O&G, Refining, Petrochemicals · Bridges OT/IT ผ่าน no-code Process Data-Ops · ใช้ AI agents ที่ specialised ต่อ process domain — applied AI solutions พร้อมใช้สำหรับ Asia",
+              keyTakeaways: [
+                { h: "IngeneroX Platform", b: "No-code Process Data-Ops + Industrial AI Agents — ไม่ต้องเขียนโค้ดเพื่อ deploy AI use cases" },
+                { h: "Domain Expertise", b: "Houston-based + India operations — focused on O&G/Refining/Petrochemicals consulting มาหลายสิบปี" },
+                { h: "AI Agents ที่ specialised", b: "ต่างจาก generic LLM — IngeneroX agents มี domain knowledge ฝัง" },
+                { h: "Bridge OT/IT", b: "หลายโครงการตันเพราะ OT/IT silos — IngeneroX แก้ที่ data layer" },
+                { h: "Applied AI Solutions", b: "ไม่ใช่แค่ tools แต่ end-to-end consulting + technology implementation" },
+              ],
+              definitions: [
+                { term: "IngeneroX", def: "Ingenero's flagship Industrial AI platform — no-code Process Data-Ops + AI Agents" },
+                { term: "Process Data-Ops", def: "Operationalization ของ process data — ingest, contextualize, deploy AI models ต่อเนื่อง" },
+                { term: "Industrial AI Agents", def: "AI agents ที่มี domain knowledge ของ process industry ฝังในตัว" },
+                { term: "Applied AI Solutions", def: "End-to-end consulting + technology — ไม่ใช่แค่ขายซอฟต์แวร์" },
+              ],
+              openQuestions: [
+                "IngeneroX vs mcube (Lummus) vs Kognitwin (Kongsberg) — เลือกอย่างไร",
+                "Adoption ใน Thai refineries — มี local case studies ไหน",
+                "ค่าใช้จ่าย deployment สำหรับ mid-size refinery",
+              ],
+              actionItems: [
+                "เปรียบเทียบ IngeneroX กับ platform อื่น (Lummus mcube, Kongsberg, Imubit)",
+                "ติดต่อ Mayuresh Mokal สำหรับ APAC pilots",
+                "ทดลอง no-code data ingestion ก่อน commitment ระยะยาว",
+              ],
+              images: [
+                "images/tnche-asia-2026/08_Ingenero/Screenshot 2569-06-12 at 09.01.29.jpg",
+                "images/tnche-asia-2026/08_Ingenero/Screenshot 2569-06-12 at 09.08.39.jpg",
+                "images/tnche-asia-2026/08_Ingenero/Screenshot 2569-06-12 at 09.11.03.jpg",
+              ],
+            },
+          ],
+          glossary: [
+            { term: "Hybrid Model", def: "ผสาน 1st Principles + Data-Driven AI — แก้ปัญหาทั้ง physical violation และ real-world deviation" },
+            { term: "IA2IA", def: "Industrial Automation to Industrial Autonomy — Yokogawa's framework สำหรับวิวัฒนาการของ plant control" },
+            { term: "Agentic Factory", def: "โรงงานขับเคลื่อนด้วย Multi-Agent ที่ Sense → Reason → Act → Learn อิสระภายใต้ guardrails" },
+            { term: "AI Adoption Paradox", def: "89% เห็นว่าจำเป็น แต่ 16% บรรลุเป้า — gap ใหญ่ระหว่าง belief และ outcome" },
+            { term: "Closed Loop AI Optimization (AIO)", def: "AI ที่ปรับ live process variables โดยตรง — ARC category recognition" },
+            { term: "Foundation Process Model", def: "Deep learning model ที่ train จาก plant data — ทดแทน physical equations" },
+            { term: "Knowledge Graph (Industrial)", def: "Graph database ที่เก็บ entities + relationships ของระบบ industrial" },
+            { term: "Composable Digital Twins", def: "Modular twin components ที่ประกอบกันใหม่ได้ตาม use case" },
+            { term: "Whole Chain Intelligence (WCI)", def: "การรวม upstream-to-downstream supply chain เป็นระบบเดียว" },
+            { term: "Quantum-Inspired Technology", def: "Algorithms inspired by quantum computing แต่รันบน classical hardware" },
+            { term: "Ontology", def: "โครงสร้างความรู้ที่กำหนดความหมาย — semantic ground truth ของ AI" },
+            { term: "mcube", def: "Enterprise AI Platform โดย tcgdigital ที่เป็น backbone ของ Lummus Digital" },
+            { term: "Honeywell AutonomyX", def: "Consulting practice ของ Honeywell สำหรับ autonomous operations" },
+            { term: "Kognitwin / Falkor", def: "Kongsberg Digital's Industrial Work Surface + new agentic-AI brand" },
+            { term: "Optimizing Brain", def: "Imubit's Industrial AI Platform · Foundation Process Model + RL" },
+            { term: "Process Data-Ops", def: "Operationalization ของ process data — Ingenero's framework" },
+          ],
+          booths: [
+            {
+              key: "industrial-ai",
+              name: "Booth Partners — Industrial AI for Process Industries",
+              partners: [
+                { name: "Ingenero", desc: "Houston-based · IngeneroX platform · Industrial AI Agents + no-code Process Data-Ops · O&G / Refining / Petrochemicals", url: "https://ingenero.com" },
+                { name: "Cognite", desc: "Norwegian Industrial DataOps SaaS · Cognite Data Fusion (CDF) · Atlas AI generative-AI · Customers include Idemitsu", url: "https://www.cognite.com" },
+                { name: "dataPARC", desc: "Process historian + analytics (Capstone Technology) · 800+ sites · Chemicals, Refining, Pulp & Paper · Vancouver WA", url: "https://www.dataparc.com" },
+                { name: "Falkor (Kongsberg Digital)", desc: "Industrial intelligence platform · agentic AI + knowledge graph + physics-based simulation · Kognitwin · partners with Google Cloud + NVIDIA Omniverse", url: "https://falkor.com" },
+                { name: "Honeywell AutonomyX", desc: "Autonomous operations consulting practice · Experion Cognition AI control-room · Forge APC · installed base in Thailand (PTTGC, Thai Oil, IRPC)", url: "https://process.honeywell.com/us/en/solutions/autonomyx" },
+                { name: "Imubit", desc: "Houston-based · First ARC-recognised Closed Loop AIO · Optimizing Brain · Foundation Process Model · 7 of top 10 US refiners · 90+ deployments", url: "https://imubit.com" },
+                { name: "i-APC (Insight Advanced Process Control)", desc: "US + Bangkok offices · Non-Linear APC specialist · Polymer/Petrochem/Power · Patent holders on AspenTech Apollo + Pavilion Process Perfecter", url: "https://www.i-apc.com" },
+              ],
+            },
+          ],
+          openQuestionsBoard: [
+            { topic: "Hybrid Architecture Selection", q: "เลือก AI-dominant vs Simulated AI vs 1st-Principles dominant อย่างไรในโรงงานแบบไหน" },
+            { topic: "Closed Loop vs Open Loop", q: "Imubit Closed Loop AI vs Traditional APC — เกณฑ์การเลือกในแต่ละ unit" },
+            { topic: "Knowledge Graph Standards", q: "Standardization ของ ontology ระหว่าง vendors (Kongsberg, Yokogawa, Honeywell, Imubit, Ingenero)" },
+            { topic: "Decision Authority", q: "Human in/on/out of loop — เกณฑ์การ transition และ accountability เมื่อ Agentic ตัดสินใจผิด" },
+            { topic: "Data Foundation", q: "78% ของ Digital Twin โปรเจกต์ติด data integration — แก้ที่ schema, governance, หรือ tools" },
+            { topic: "AI Adoption Paradox", q: "89%/16% gap — ปัญหาคือ technology, organization, หรือ leadership" },
+            { topic: "Thai Workforce", q: "Reskilling speed vs AI deployment speed — Thai manufacturing พร้อมแค่ไหน" },
+            { topic: "Vendor Lock-in", q: "Multi-vendor stack vs single ecosystem — trade-off ระหว่าง flexibility และ integration cost" },
+          ],
+        },
       ];
+
+      // Sort seminars by date descending — latest seminar shows first in switcher and as default
+      const SEMINARS = [...SEMINARS_RAW].sort((a, b) =>
+        (b.date || "").localeCompare(a.date || "")
+      );
 
       /* ==========================================================
          App
@@ -833,6 +1420,12 @@
         const [openCase, setOpenCase] = useState(null);
 
         const seminar = SEMINARS.find(s => s.id === seminarId);
+
+        // Set body data-seminar so the CSS accent variable cascades to all elements
+        useEffect(() => {
+          document.body.setAttribute("data-seminar", seminarId);
+          return () => document.body.removeAttribute("data-seminar");
+        }, [seminarId]);
 
         return (
           <div className="min-h-dvh">
@@ -930,6 +1523,7 @@
               <div className="flex items-center gap-1">
                 <a href="#cases" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Cases</a>
                 <a href="#sessions" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Sessions</a>
+                <a href="#booths" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Booths</a>
                 <a href="#glossary" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Glossary</a>
                 <a href="#actions" className="hidden md:inline px-3 py-1.5 text-[13px] text-ink-soft hover:text-ink dark:hover:text-white transition-colors">Actions</a>
                 <button
@@ -1055,14 +1649,13 @@
             </div>
             <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
               {cases.map((c, i) => {
-                const isLarge = i < 2;
                 return (
                 <button
                   key={c.id}
                   onClick={() => onOpen(c)}
-                  className={`case-card group text-left rounded-3xl overflow-hidden bg-ink-wash dark:bg-white/[0.04] hover:bg-ink-wash/80 dark:hover:bg-white/[0.06] transition-colors ${isLarge ? "lg:col-span-2" : ""}`}
+                  className="case-card group text-left rounded-3xl overflow-hidden bg-ink-wash dark:bg-white/[0.04] hover:bg-ink-wash/80 dark:hover:bg-white/[0.06] transition-colors"
                 >
-                  <div className={`case-img-wrap relative ${isLarge ? "aspect-[2.2/1]" : "aspect-[16/9]"}`}>
+                  <div className="case-img-wrap relative aspect-[16/9]">
                     <img src={c.cover} alt={c.org} className="case-img absolute inset-0 w-full h-full object-cover" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                     <div className="absolute left-6 bottom-6 right-6 text-white">
@@ -1382,9 +1975,6 @@
                   </div>
                 </PartBlock>
               )}
-              {s.num === "10" && seminar?.booths && (
-                <BoothDirectory zones={seminar.booths} />
-              )}
             </div>
           </div>
         );
@@ -1395,6 +1985,8 @@
         const [activeZone, setActiveZone] = useState("all");
         const [q, setQ] = useState("");
         const totalCount = zones.reduce((s, z) => s + z.partners.length, 0);
+        const zoneCount = zones.length;
+        const showZoneFilter = zoneCount > 1;
 
         const filtered = useMemo(() => {
           const ql = q.trim().toLowerCase();
@@ -1412,31 +2004,44 @@
         const visibleCount = filtered.reduce((s, z) => s + z.partners.length, 0);
 
         return (
-          <PartBlock label="Booth Directory · 4 Zones" eyebrow={`Partners · ${totalCount} บริษัท ใน 4 zones`}>
-            <div className="flex flex-wrap items-center gap-3 mb-5">
-              <div className="inline-flex flex-wrap rounded-full bg-ink-wash dark:bg-white/[0.06] p-0.5 text-[12px]">
-                <button onClick={() => setActiveZone("all")} className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${activeZone === "all" ? "pill-active" : "text-ink-soft hover:text-ink dark:hover:text-white"}`}>
-                  All <span className="opacity-60 ml-1">{totalCount}</span>
-                </button>
-                {zones.map(z => (
-                  <button key={z.key} onClick={() => setActiveZone(z.key)} className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${activeZone === z.key ? "pill-active" : "text-ink-soft hover:text-ink dark:hover:text-white"}`}>
-                    {z.name} <span className="opacity-60 ml-1">{z.partners.length}</span>
-                  </button>
-                ))}
+          <section id="booths" className="py-14 lg:py-20 hairline-t">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="text-[12px] font-medium text-ink-soft uppercase tracking-[0.14em]">Booth Directory</div>
+                <h2 className="mt-2 text-[34px] sm:text-[44px] leading-[1.05] font-semibold tracking-tighter2">Partners & Exhibitors.</h2>
+                <p className="mt-3 text-[14px] text-ink-soft">
+                  {totalCount} companies{showZoneFilter ? ` · ${zoneCount} zones` : ""} · คลิกการ์ดเพื่อไป website ของ partner
+                </p>
               </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              {showZoneFilter && (
+                <div className="inline-flex flex-wrap rounded-full bg-ink-wash dark:bg-white/[0.06] p-0.5 text-[12px]">
+                  <button onClick={() => setActiveZone("all")} className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${activeZone === "all" ? "pill-active" : "text-ink-soft hover:text-ink dark:hover:text-white"}`}>
+                    All <span className="opacity-60 ml-1">{totalCount}</span>
+                  </button>
+                  {zones.map(z => (
+                    <button key={z.key} onClick={() => setActiveZone(z.key)} className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${activeZone === z.key ? "pill-active" : "text-ink-soft hover:text-ink dark:hover:text-white"}`}>
+                      {z.name} <span className="opacity-60 ml-1">{z.partners.length}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="relative ml-auto">
                 <Icon name="search" className="h-[14px] w-[14px] absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search partner..." className="h-8 w-[200px] rounded-full pl-8 pr-3 text-[12px] bg-ink-wash dark:bg-white/[0.06] focus:outline-none focus:bg-white dark:focus:bg-white/[0.10] transition-all" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search partner..." className="h-9 w-[240px] rounded-full pl-8 pr-3 text-[13px] bg-ink-wash dark:bg-white/[0.06] focus:outline-none focus:bg-white dark:focus:bg-white/[0.10] transition-all" />
               </div>
             </div>
             {visibleCount === 0 ? (
               <div className="text-center py-12 text-ink-soft text-[14px]">ไม่พบ partner ที่ตรงกับ "{q}"</div>
             ) : (
-              <div className="space-y-7">
+              <div className="space-y-8">
                 {filtered.map(zone => (
                   <div key={zone.key}>
-                    <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-accent mb-3">{zone.name} · {zone.partners.length}</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {showZoneFilter && (
+                      <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-accent mb-3">{zone.name} · {zone.partners.length}</div>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {zone.partners.map((p, i) => (
                         <a
                           key={i}
@@ -1444,13 +2049,13 @@
                           target={p.url ? "_blank" : undefined}
                           rel={p.url ? "noopener" : undefined}
                           onClick={(e) => { if (!p.url) e.preventDefault(); }}
-                          className={`group rounded-xl p-3.5 transition-colors ${p.url ? "bg-ink-wash dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] cursor-pointer" : "bg-ink-wash/50 dark:bg-white/[0.02] cursor-default"}`}
+                          className={`group rounded-xl p-4 transition-colors ${p.url ? "bg-ink-wash dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] cursor-pointer" : "bg-ink-wash/50 dark:bg-white/[0.02] cursor-default"}`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="text-[13px] font-medium leading-snug">{p.name}</div>
+                            <div className="text-[14px] font-medium leading-snug">{p.name}</div>
                             {p.url && <Icon name="arrow-up-right" className="h-3.5 w-3.5 text-ink-soft group-hover:text-accent shrink-0 mt-0.5 transition-colors" strokeWidth={2} />}
                           </div>
-                          <div className="text-[12px] text-ink-soft mt-1 leading-relaxed">{p.desc}</div>
+                          <div className="text-[12px] text-ink-soft mt-1.5 leading-relaxed">{p.desc}</div>
                         </a>
                       ))}
                     </div>
@@ -1458,7 +2063,7 @@
                 ))}
               </div>
             )}
-          </PartBlock>
+          </section>
         );
       }
 
@@ -1554,7 +2159,7 @@
                 <div className="h-12 w-12 relative">
                   <svg className="absolute inset-0 -rotate-90" viewBox="0 0 36 36">
                     <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="3" />
-                    <circle cx="18" cy="18" r="15" fill="none" stroke="#EC7211" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${pct * 0.942} 100`} />
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="rgb(var(--accent-rgb))" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${pct * 0.942} 100`} />
                   </svg>
                 </div>
               </div>
@@ -1622,6 +2227,7 @@
               <ImpactRibbon metrics={seminar.impactMetrics} />
               <CaseStudies cases={seminar.caseStudies} onOpen={setOpenCase} />
               <Sessions sessions={seminar.sessions} seminar={seminar} />
+              {seminar.booths?.length > 0 && <BoothDirectory zones={seminar.booths} />}
               <Glossary items={seminar.glossary} />
               <OpenQuestions items={seminar.openQuestionsBoard} />
               <ActionItems sessions={seminar.sessions} seminarId={seminar.id} />
